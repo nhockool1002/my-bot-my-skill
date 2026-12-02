@@ -20,24 +20,29 @@ Used whenever the check found anything Không đạt. Structure:
 - For a rubber-stamping flag, name the specific rows and ask them to re-read
   each one individually rather than just asking them to "double check"
   vaguely.
-- **Whenever at least one row has a missing-category defect** (any row
-  scored non-"Exceptional" with a blank Issue Category cell), always include
-  this standing instruction as its own point in the message — not just the
-  per-row call-outs above — so the tester has the general rule in front of
-  them, not just row-specific asks:
+- **Whenever at least one row has a missing-category defect, or a row has a
+  category pick that's clearly an approximation with an empty General
+  Comments cell**, always include this standing instruction as its own point
+  in the message — not just the per-row call-outs above — so the tester has
+  the general rule in front of them, not just row-specific asks:
 
   > Với mọi dòng bị chấm dưới "Exceptional": bạn bắt buộc phải chọn một
   > option từ dropdown Issue Category, kể cả khi không có option nào thực sự
-  > phù hợp — hãy chọn option gần đúng nhất. Không cần điền General Comments
-  > cho việc này nữa (quy định cũ cho phép bỏ trống Issue Category và ghi lý
-  > do vào General Comments đã không còn áp dụng từ 2026-12-02).
+  > phù hợp — hãy chọn option gần đúng nhất, không được để trống. Nhưng nếu
+  > option bạn chọn chỉ là gần đúng (không có option nào thực sự mô tả đúng
+  > lỗi), bạn vẫn phải ghi lý do thật vào General Comments bằng câu văn bình
+  > thường (không cần theo định dạng tag cũ `<Pillar> (Issue categories):
+  > ...`) — cột General Comments có yêu cầu riêng, độc lập với việc chọn
+  > dropdown, theo đúng hướng dẫn ghi ngay trên tiêu đề cột đó.
   >
   > For every row scored below "Exceptional": you must select an option from
   > the Issue Category dropdown, even when none of them are a great fit —
-  > pick the closest one. You no longer need to fill in General Comments for
-  > this (the old rule allowing a blank Issue Category cell with an
-  > explanation in General Comments instead no longer applies as of
-  > 2026-12-02).
+  > pick the closest one, never leave it blank. But whenever your pick is
+  > only an approximation (no option genuinely describes the actual defect),
+  > you still need to write the real reason in General Comments as a plain
+  > sentence (no need for the old `<Pillar> (Issue categories): ...` tag
+  > format) — General Comments has its own separate requirement from the
+  > dropdown, per that column's own header instruction.
 
   Keep the row-specific points above this one — this is the general rule,
   the numbered points are its concrete instances for this sheet.

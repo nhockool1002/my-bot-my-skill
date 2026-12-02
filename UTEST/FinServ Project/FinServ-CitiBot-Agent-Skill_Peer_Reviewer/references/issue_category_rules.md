@@ -33,6 +33,29 @@ kind of sheet actually brought up to the current rule rather than just
 flagged, point them at the sibling `FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer`
 skill, which edits a sheet/file rather than only auditing it.
 
+## General Comments has its own, separate requirement — don't treat it as optional
+
+The dropdown rule above is about the Issue Category cell specifically. It
+does **not** mean General Comments can be left blank across the board. The
+General Comments column header carries its own, independent instruction:
+
+> "Please use this column for any additional comments and to provide a
+> reason for any scores below 'Exceptional', if a relevant reason was not an
+> available option to select from the drop-down menus"
+
+So when you audit a row, check both things separately:
+
+1. Is there a valid Issue Category selected? (the rule above)
+2. If that category is only an approximation — no option in the dropdown
+   was actually a relevant, accurate description of what went wrong — does
+   General Comments explain the real reason in plain language?
+
+A row that has a mandatory-but-approximate category pick **and** an empty
+General Comments cell technically satisfies rule #1 but fails rule #2 — flag
+it. Don't let a filled-in dropdown cell read as "this row is fully
+compliant" without checking whether the category genuinely fits or was
+clearly a forced pick that still needed an explanation.
+
 ## Valid Issue Categories by pillar
 
 This table is the live "Issue Categories" tab's own content (fetched 2026-

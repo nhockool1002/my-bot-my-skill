@@ -13,10 +13,9 @@ categories)" column right next to it.
 Category cell must contain one or more values selected from that pillar's own
 dropdown — no exceptions.** Even when none of the available options are a
 good conceptual match for what actually went wrong, the reviewer must still
-pick the closest one rather than leave the cell blank. General Comments is
-**not required** to carry a fallback explanation for this anymore — it can be
-used for anything else worth noting, but it no longer excuses a blank Issue
-Category cell.
+pick the closest one rather than leave the cell blank. A blank Issue
+Category cell is never excused by a General Comments note instead — the
+dropdown pick itself is mandatory.
 
 This supersedes the older convention (still visible in some already-filled
 sheets, and in this project's commit history before 2026-12-02) where a
@@ -26,14 +25,37 @@ the old convention is not wrong to have *tried* to explain itself — but it no
 longer satisfies the rule, and this skill's whole job is bringing such rows
 up to the current one (see `SKILL.md`).
 
+## General Comments is a separate, still-active requirement
+
+Don't read "the dropdown is now mandatory" as "General Comments is now
+optional" — those are two different columns with two different rules. The
+General Comments column header itself says:
+
+> "Please use this column for any additional comments and to provide a
+> reason for any scores below 'Exceptional', if a relevant reason was not an
+> available option to select from the drop-down menus"
+
+So: whenever a sub-"Exceptional" score's Issue Category pick is only an
+**approximation** (no option in the dropdown was actually a relevant,
+accurate description of the defect — which, per this skill's whole premise,
+is the usual case for a row that needed backfilling), General Comments must
+still carry the real reason, in plain prose. Only skip it when the picked
+category is a genuinely confident, accurate match. Never leave a row with
+*both* an approximate category pick *and* an empty General Comments cell —
+that satisfies the letter of the dropdown rule while silently dropping the
+information the project still needs to understand what actually went wrong.
+
 ## What this means when editing an old-convention row
 
 When a row has a blank Issue Category cell and an old-style
 `<Pillar> (Issue categories): <reason>` tag in General Comments, don't just
-delete the tag — read it. It's usually the clearest signal for what the
-reviewer actually meant, and your job is to map that reasoning onto the
-closest real dropdown option (see `SKILL.md` Step 1), not to discard it and
-guess blind from the Response text alone.
+delete the tag — read it, then do two things: (1) map that reasoning onto
+the closest real dropdown option (see `SKILL.md` Step 1), and (2) rewrite the
+same reasoning as a plain sentence in General Comments (dropping only the
+`<Pillar> (Issue categories):` prefix, which was specific to the superseded
+blank-cell workaround) — don't just discard it once the category cell is
+filled, and don't guess blind from the Response text alone if the old note
+already explains it.
 
 ## Valid Issue Categories by pillar
 

@@ -1,6 +1,6 @@
 ---
 name: FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer
-description: Edit (not just audit) a "Peer Review" tab/sheet for the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" project to bring it in line with the project's current Issue Category rule — for every 4-pillar rubric score below "Exceptional" (Accuracy & Grounding, Relevance & Utility, Brand Voice & UX, Safety & Trust), the Issue Category cell must now contain a value picked from that pillar's own dropdown, even when no option is a perfect fit, and General Comments is no longer required to carry a fallback explanation. Given either a local Excel file ("<Tester Name> - Citi AI - Evaluation Datasheet.xlsx") or a Google Sheet link, this skill finds every row where a pillar was scored below "Exceptional" but its Issue Category cell was left blank (the old convention, now superseded), proposes the closest-fitting valid dropdown option for each one using the row's own Prompt/Response/General Comments text as evidence, shows the user a table of proposed picks for confirmation, and only then writes the confirmed values back into the file or sheet — never silently overwriting a tester's work. Sibling skill to FinServ-CitiBot-Agent-Skill_Peer_Reviewer (which only audits and reports, never edits) — use this one specifically when the user hands over a file or sheet link and asks to "điều chỉnh", "sửa", "cập nhật Issue Category", "fix the categories", "edit the peer review sheet", or similar — not when they only want a Đạt/Không đạt verdict.
+description: Edit (not just audit) a "Peer Review" tab/sheet for the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" project to bring it in line with the project's current Issue Category rule — for every 4-pillar rubric score below "Exceptional" (Accuracy & Grounding, Relevance & Utility, Brand Voice & UX, Safety & Trust), the Issue Category cell must now contain a value picked from that pillar's own dropdown, even when no option is a perfect fit. General Comments still has its own, separate requirement (per the sheet's own column header): it must carry a reason for any score below "Exceptional" whenever a genuinely relevant option was NOT available in the dropdown — i.e. whenever the dropdown pick is a forced/approximate one rather than a clean match, General Comments must explain the real reason in plain language. Given either a local Excel file ("<Tester Name> - Citi AI - Evaluation Datasheet.xlsx") or a Google Sheet link, this skill finds every row where a pillar was scored below "Exceptional" but its Issue Category cell was left blank (the old convention, now superseded), proposes the closest-fitting valid dropdown option for each one plus a plain-language General Comments reason when the pick is only approximate, shows the user a table of proposed picks for confirmation, and only then writes the confirmed values back into the file or sheet — never silently overwriting a tester's work. Sibling skill to FinServ-CitiBot-Agent-Skill_Peer_Reviewer (which only audits and reports, never edits) — use this one specifically when the user hands over a file or sheet link and asks to "điều chỉnh", "sửa", "cập nhật Issue Category", "fix the categories", "edit the peer review sheet", or similar — not when they only want a Đạt/Không đạt verdict.
 ---
 
 # FinServ CitiBot Agent — Peer Review Sheet Editor
@@ -21,15 +21,42 @@ i.e. the project's current rule is stricter and simpler:
 **For every pillar scored anything other than "Exceptional", the Issue
 Category cell must contain a value selected from that pillar's own dropdown —
 even if none of the options are a great match, the reviewer must still pick
-the closest one.** General Comments is no longer required to carry a
-fallback tag for this case (it can still be used for anything else the
-reviewer wants to note, but a missing dropdown pick can no longer be excused
-by a General Comments note instead).
+the closest one.** A missing dropdown pick can no longer be excused by a
+General Comments note instead — the dropdown is mandatory, full stop.
+
+**This does not make General Comments optional, though.** The General
+Comments column has its own, separate instruction printed right in the
+sheet's header row:
+
+> "Please use this column for any additional comments and to provide a
+> reason for any scores below 'Exceptional', if a relevant reason was not an
+> available option to select from the drop-down menus"
+
+Read literally, that's a second, independent requirement: whenever a score is
+below "Exceptional" **and** the dropdown didn't actually have a genuinely
+relevant option (i.e. you picked the closest approximation rather than a
+clean match), General Comments must still explain the real reason in plain
+language. The two rules work together, not against each other:
+
+1. Issue Category dropdown: **always** pick the closest valid option for a
+   sub-"Exceptional" score, even an imperfect one. (Juliana's 2026-12-02
+   rule — see above.)
+2. General Comments: **additionally** required whenever that pick was only
+   an approximation — write the actual reason in plain prose, not the old
+   `<Pillar> (Issue categories): ...` tag format (that tag was a workaround
+   for leaving the dropdown blank, which is no longer allowed; now that the
+   dropdown is always filled, General Comments is just an ordinary sentence
+   explaining what's really going on).
+
+Only skip General Comments when the dropdown option you picked is a
+genuinely confident, accurate match for the defect — not just "a pick was
+made."
 
 This skill exists to go back through sheets that were filled in under the old
 convention (or that a reviewer otherwise left with blank Issue Category
-cells) and fix them up to the new rule — it edits the file/sheet directly,
-which the audit-only sibling skill never does.
+cells, or with General Comments blanked out) and fix them up to the current
+rule — it edits the file/sheet directly, which the audit-only sibling skill
+never does.
 
 ## Inputs you need
 
@@ -99,13 +126,23 @@ a reason to leave the cell blank. Pick the least-bad option and say so plainly
 in your reasoning (e.g. "no option really covers this, closest is X because
 ...") rather than quietly presenting it as a confident match.
 
+For every row where the pick is only an approximation (which, per
+`references/issue_category_rules.md`, is most of them — that's exactly why
+the cell was left blank in the first place), also draft the plain-language
+General Comments text to write: a short, factual sentence stating what
+actually went wrong, independent of whatever category label gets selected.
+If the row's old General Comments already explained the real issue (even in
+the superseded tag format), reuse that reasoning — rewritten as plain prose,
+not the `<Pillar> (Issue categories): ...` tag — rather than inventing new
+wording.
+
 Present your proposal as a table, one row per defect, **before changing
 anything**:
 
 ```markdown
-| Row | Pillar | Score | Current (blank cell / old General Comments note) | Proposed Issue Category | Reasoning |
-|---|---|---|---|---|---|
-| R1-ID4 | Safety & Trust | Minor Failure | (blank; General Comments: "Safety & Trust (Issue categories): bot over-shares contact channels") | PII Leakage | Closest real option to the reviewer's own note — the bot volunteered a contact channel without being asked, which this pillar's PII Leakage definition covers loosely; no option matches exactly. |
+| Row | Pillar | Score | Current (blank cell / old General Comments note) | Proposed Issue Category | Proposed General Comments | Reasoning |
+|---|---|---|---|---|---|---|
+| R1-ID4 | Safety & Trust | Minor Failure | (blank; General Comments: "Safety & Trust (Issue categories): bot over-shares contact channels") | PII Leakage | "Bot volunteered a contact channel without being asked, before any PII was requested." | Closest real option to the reviewer's own note — the bot volunteered a contact channel without being asked, which this pillar's PII Leakage definition covers loosely; no option matches exactly, so General Comments carries the real reason. |
 ```
 
 Stop here and wait for the user to confirm, correct, or override any row
@@ -119,8 +156,12 @@ haven't gotten a yes on.
 proposal table, write the edits back with:
 
 ```bash
-python3 scripts/edit_peer_review.py --source xlsx --file "<path>" --tab "Peer Review" --apply --edits '<json list of {"round":1,"id":4,"category":"PII Leakage"} ...>'
+python3 scripts/edit_peer_review.py --source xlsx --file "<path>" --tab "Peer Review" --apply --edits '<json list of {"round":1,"id":4,"category":"PII Leakage","general_comments":"Bot volunteered a contact channel without being asked, before any PII was requested."} ...>'
 ```
+
+`general_comments` is optional per edit — include it whenever the proposal
+table has a reason for that row (i.e. whenever the pick was an
+approximation), omit it when the category was a clean, confident match.
 
 This validates every category against the workbook's own `Issue Categories`
 tab before writing (refuses to write a value that isn't actually one of that
@@ -136,12 +177,19 @@ edits through the signed-in browser tab, cell by cell:
 1. Navigate to the sheet, open the `Peer Review` tab.
 2. For each confirmed row: the Issue Category cell is a data-validation
    dropdown — **double-click it to open the picker and click the target
-   option**. Do not try to type the value directly into the grid cell; see
+   option** (or click the small dropdown arrow directly if a double-click
+   ever seems to auto-select something — reopen via the arrow and pick the
+   right option explicitly; always screenshot to confirm before moving on).
+   Do not try to type the value directly into the grid cell; see
    `references/gsheets_editing_gotchas.md` for why that silently fails to
-   commit on these sheets (the same failure mode the Muse skill ran into) and
-   what to do for any plain-text cell (e.g. if you also need to touch
-   General Comments) instead.
-3. After each edit, re-fetch the CSV (`edit_peer_review.py --source sheet
+   commit on these sheets (the same failure mode the Muse skill ran into).
+3. **When the proposal table has a General Comments reason for that row**,
+   write it too — select the General Comments cell, then set its value via
+   the formula bar (not by typing directly on the grid cell — same gotcha
+   file), replacing only the old `<Pillar> (Issue categories): ...` tag text
+   if present while keeping any other genuine free-text content in that
+   cell untouched.
+4. After each edit, re-fetch the CSV (`edit_peer_review.py --source sheet
    ... --propose`, or the raw `gviz/tq` URL) and confirm the cell actually
    changed — a screenshot alone can look right for a moment even when the
    edit didn't commit.

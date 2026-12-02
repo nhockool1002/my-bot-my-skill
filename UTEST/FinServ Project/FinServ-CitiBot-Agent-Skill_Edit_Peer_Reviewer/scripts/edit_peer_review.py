@@ -35,7 +35,13 @@ Usage:
   python3 edit_peer_review.py --source sheet --sheet-id "<id>" --tab "Peer Review" --propose
   python3 edit_peer_review.py --source xlsx --file "<path>" --tab "Peer Review" --propose
   python3 edit_peer_review.py --source xlsx --file "<path>" --tab "Peer Review" --apply \\
-      --edits '[{"round":1,"id":4,"pillar":"Safety & Trust","category":"PII Leakage"}]'
+      --edits '[{"round":1,"id":4,"pillar":"Safety & Trust","category":"PII Leakage",
+                  "general_comments":"Bot volunteered a contact channel without being asked."}]'
+
+"general_comments" in an --apply edit is optional -- include it whenever the category
+pick is only an approximation (General Comments has its own separate requirement from
+the Issue Category dropdown; see references/issue_category_rules.md), omit it when the
+picked category is a clean, confident match.
 """
 import argparse
 import csv
@@ -211,7 +217,10 @@ def propose(rows, issue_categories, max_col=MAIN_COLUMNS):
               "category is valid for its pillar -- that's the audit skill's job.)")
     else:
         print(f"{found} pillar-cell(s) need a proposed category. Pick the closest-fitting "
-              f"valid option for each (see SKILL.md Step 1), present them to the user for "
+              f"valid option for each (see SKILL.md Step 1). For any pick that's only an "
+              f"approximation (not a clean match), also draft a plain-language General "
+              f"Comments reason -- that column has its own separate requirement, see "
+              f"references/issue_category_rules.md. Present both to the user for "
               f"confirmation, then re-run with --apply.")
 
 
@@ -280,6 +289,17 @@ def apply_edits(args, issue_categories):
         old_val = ws.cell(row=r, column=col).value
         ws.cell(row=r, column=col, value=e["category"])
         changed.append((f"R{e['round']}-ID{e['id']}", e["pillar"], old_val, e["category"]))
+
+        # General Comments is a separate requirement from the Issue Category dropdown --
+        # see references/issue_category_rules.md. Only touch it when the edit explicitly
+        # supplies a reason (an approximate/forced category pick), and replace the whole
+        # cell rather than appending, since the proposal step already folds in any other
+        # genuine free-text content that was worth keeping.
+        if e.get("general_comments"):
+            gc_col = GENERAL_COMMENTS_COL + 1
+            old_gc = ws.cell(row=r, column=gc_col).value
+            ws.cell(row=r, column=gc_col, value=e["general_comments"])
+            changed.append((f"R{e['round']}-ID{e['id']}", "General Comments", old_gc, e["general_comments"]))
 
     if args.in_place:
         out_path = args.file

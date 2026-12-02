@@ -87,3 +87,29 @@ vice versa — that's a defect in how the original tester executed the step,
 not something the peer reviewer caused, but it's worth naming in your
 conclusion since it affects whether the peer reviewer's score (judged
 against the *stated* category) is even evaluating the right thing.
+
+## 7. An approximate Issue Category pick with nothing explaining it in General Comments
+
+Since 2026-12-02 the Issue Category dropdown is mandatory even when no
+option is a real match (see `references/issue_category_rules.md`) — but that
+rule is easy to over-apply as "the dropdown cell just needs *something* in
+it." It doesn't. The General Comments column has its own, separate
+requirement straight from its header: a reason is still needed whenever "a
+relevant reason was not an available option" in the dropdown. So a filled-in
+category cell is not automatically a compliant row — check whether the
+category genuinely fits:
+
+- If it's a confident, accurate match (e.g. the bot literally contradicted
+  itself and the reviewer picked "Logical Inconsistency"), General Comments
+  can reasonably stay empty.
+- If it's clearly the least-bad option from a short list that doesn't really
+  describe the defect (which, in practice, is most rows that needed fixing
+  under the new rule), General Comments must explain what actually went
+  wrong — in plain prose, not the old `<Pillar> (Issue categories): ...` tag
+  format (that format was specific to the superseded blank-cell workaround).
+
+A row with an approximate pick and an empty General Comments cell satisfies
+the dropdown rule on paper while quietly dropping the one piece of
+information the project still needs. Flag it the same way you'd flag a
+blank dropdown cell — don't let "the cell isn't blank" read as "this row is
+fine."

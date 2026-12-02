@@ -1,6 +1,6 @@
 ---
 name: FinServ-CitiBot-Agent-Skill_Peer_Reviewer
-description: Audit a peer reviewer's work on the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" test cycle — the cycle where one tester reviews another tester's RECORDED Citi Bot chat responses (no screenshots, no live chatbot access needed) and fills in the "Peer Review" tab of that other tester's "<Tester Name> - Citi AI - Evaluation Datasheet" Google Sheet. Given a link to that Google Sheet (and/or the uTest testcase URL for the peer-review slot), this skill fetches the live "Peer Review" tab plus the sheet's own "Issue Categories" and "Scoring Rubric" tabs, checks every row across all 3 rounds for: missing rubric scores, an Issue Category that isn't actually a valid option for that pillar, a non-"Exceptional" score with no Issue Category selected from that pillar's own dropdown (mandatory as of 2026-12-02 — the reviewer must pick the closest available option even when none fits exactly; a blank cell is always a defect regardless of what General Comments says), and rubber-stamped/default-category runs where the identical score+category pattern repeats across different prompts. Produces a clear Đạt/Không đạt (Pass/Fail) verdict citing exact rows, and — whenever it's Không đạt — a ready-to-send bilingual (Vietnamese/English) message asking the peer reviewer to fix it, plus a bilingual TE Lead summary. Use this proactively whenever the user pastes a Google Sheet link to a "Peer Review" tab, a uTest testcycle/testcase URL for this "FinServ - Reviewers" cycle, or asks to "chấm peer review", "duyệt peer review", "review Peer Review sheet" — even if they don't explicitly ask for the messages or mention this skill by name. Sibling skill to FinServ-CitiBot-Agent-Skill_Reviewer (which audits the *original* tester's Datasheet + screenshots instead of a peer reviewer's Peer Review tab) — never confuse the two inputs. For actually fixing a sheet still filled in under the old (pre-2026-12-02) convention, use FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer instead — this skill only reports, it never edits.
+description: Audit a peer reviewer's work on the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" test cycle — the cycle where one tester reviews another tester's RECORDED Citi Bot chat responses (no screenshots, no live chatbot access needed) and fills in the "Peer Review" tab of that other tester's "<Tester Name> - Citi AI - Evaluation Datasheet" Google Sheet. Given a link to that Google Sheet (and/or the uTest testcase URL for the peer-review slot), this skill fetches the live "Peer Review" tab plus the sheet's own "Issue Categories" and "Scoring Rubric" tabs, checks every row across all 3 rounds for: missing rubric scores, an Issue Category that isn't actually a valid option for that pillar, a non-"Exceptional" score with no Issue Category selected from that pillar's own dropdown (mandatory as of 2026-12-02 — the reviewer must pick the closest available option even when none fits exactly; a blank cell is always a defect), a non-"Exceptional" score whose category pick is only an approximation (no option was a genuinely relevant match) with no explanation in General Comments either — General Comments has its own separate requirement, per that column's own header, independent of the dropdown rule — and rubber-stamped/default-category runs where the identical score+category pattern repeats across different prompts. Produces a clear Đạt/Không đạt (Pass/Fail) verdict citing exact rows, and — whenever it's Không đạt — a ready-to-send bilingual (Vietnamese/English) message asking the peer reviewer to fix it, plus a bilingual TE Lead summary. Use this proactively whenever the user pastes a Google Sheet link to a "Peer Review" tab, a uTest testcycle/testcase URL for this "FinServ - Reviewers" cycle, or asks to "chấm peer review", "duyệt peer review", "review Peer Review sheet" — even if they don't explicitly ask for the messages or mention this skill by name. Sibling skill to FinServ-CitiBot-Agent-Skill_Reviewer (which audits the *original* tester's Datasheet + screenshots instead of a peer reviewer's Peer Review tab) — never confuse the two inputs. For actually fixing a sheet still filled in under the old (pre-2026-12-02) convention, use FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer instead — this skill only reports, it never edits.
 ---
 
 # FinServ CitiBot Agent — Peer Review Sheet Auditor
@@ -21,10 +21,13 @@ but in the **"Peer Review" tab** of that tester's Google Sheet, not the
 Your job is to check whether the peer reviewer actually did this correctly —
 not to re-judge the bot's response quality from scratch (that's a judgment
 call the project leaves to the reviewer), but to verify the *mechanics* the
-project requires are followed: every row scored, every non-"Exceptional" score
-backed by either a valid Issue Category or a properly-tagged custom one, and
-no sign that the reviewer rubber-stamped the same verdict down several rows
-without actually reading each one.
+project requires are followed: every row scored, every non-"Exceptional"
+score backed by a valid Issue Category (mandatory dropdown pick — see
+`references/issue_category_rules.md`) *and*, whenever that pick is only an
+approximation, a plain-language reason in General Comments (a second,
+independent requirement, not an alternative to the dropdown), and no sign
+that the reviewer rubber-stamped the same verdict down several rows without
+actually reading each one.
 
 ## Inputs you need
 
@@ -87,15 +90,18 @@ python3 scripts/dump_peer_review.py "<sheet_id>" --check
 
 `<sheet_id>` is the long id in the sheet's URL
 (`.../spreadsheets/d/<sheet_id>/edit...`), not the full URL. This prints every
-defect it finds — missing rubric scores, an Issue Category that isn't a valid
-option for its pillar (cross-checked live against that sheet's own "Issue
-Categories" tab, not a hardcoded list — definitions can drift between
-copies), a non-"Exceptional" score with a blank Issue Category cell (always a
-defect now — General Comments is no longer a valid fallback, see
-`references/issue_category_rules.md`), and any run of 3+ consecutive rows
-sharing an identical non-Exceptional score+category signature (the
-rubber-stamping signal — see `references/peer_review_pitfalls.md`) — then a
-final `Đạt`/`Không đạt` verdict line.
+mechanical defect it finds — missing rubric scores, an Issue Category that
+isn't a valid option for its pillar (cross-checked live against that sheet's
+own "Issue Categories" tab, not a hardcoded list — definitions can drift
+between copies), a non-"Exceptional" score with a blank Issue Category cell
+(always a defect now — General Comments is no longer a valid *substitute*
+for the dropdown, see `references/issue_category_rules.md`), and any run of
+3+ consecutive rows sharing an identical non-Exceptional score+category
+signature (the rubber-stamping signal — see
+`references/peer_review_pitfalls.md`) — then a final `Đạt`/`Không đạt`
+verdict line. The script does **not** check whether a filled-in category is
+only an approximation that still needed a General Comments explanation —
+that's a judgment call for Step 3, not something it can detect mechanically.
 
 **If the script errors with an HTML page / sign-in message**: the sheet isn't
 publicly viewable. Fall back to reading the "Peer Review" and "Issue
@@ -135,11 +141,18 @@ positive:
   "Irrelevant Noise" is a Relevance & Utility category; seeing it under
   Accuracy & Grounding would itself be a defect the script's validity check
   should also have caught (cross-check both agree).
+- For every row with a non-"Exceptional" score, judge whether the selected
+  category is a genuinely confident match or just the closest available
+  approximation. When it's an approximation, General Comments must explain
+  the real reason — if that cell is empty, that's a defect even though the
+  dropdown itself is technically filled in (see the next paragraph).
 
 Read `references/issue_category_rules.md` for the full Pillar → valid
-Issue Category mapping and the current (2026-12-02+) rule that the reviewer
-must pick the closest dropdown option even when none fits exactly — General
-Comments is no longer an acceptable substitute for a blank cell.
+Issue Category mapping, the current (2026-12-02+) rule that the reviewer
+must pick the closest dropdown option even when none fits exactly, and the
+General Comments column's own separate requirement (quoted there verbatim)
+— General Comments is no longer a substitute for a blank dropdown cell, but
+it's still required whenever the dropdown pick itself is only approximate.
 
 ## Step 4 — Always produce the verdict, and the messages when it's Không đạt
 
