@@ -15,11 +15,13 @@ Usage:
   python3 dump_peer_review.py "<sheet_id>" --sheet "Datasheet" --check
 
 The --check report is the whole point of this script: it flags, for every
-scored row, whether a non-"Exceptional" pillar score has either (a) a valid
-Issue Category selected for that pillar, or (b) a matching
-"<Pillar> (Issue categories): ..." tag appended in General Comments -- the
-project's own rule for when no dropdown option fits. A row failing both is a
-real defect the tester must fix before this sheet can be approved.
+scored row, whether a non-"Exceptional" pillar score has a valid Issue
+Category selected for that pillar. As of 2026-12-02 this is mandatory --
+the reviewer must pick the closest dropdown option even when none fits
+exactly, and a blank Issue Category cell is always a defect regardless of
+what General Comments says (General Comments is no longer an accepted
+fallback -- see references/issue_category_rules.md). A row with a blank
+cell is a real defect the tester must fix before this sheet can be approved.
 """
 import argparse
 import csv
@@ -195,13 +197,15 @@ def check(rows, issue_categories, max_col=MAIN_COLUMNS):
                     )
             else:
                 tag_re = re.compile(re.escape(name) + r"\s*\(Issue categories?\)\s*:", re.IGNORECASE)
-                if not tag_re.search(general_comments):
-                    problems.append(
-                        f"{row_label}: {name} scored '{score}' but has "
-                        f"no Issue Category selected AND no '{name} (Issue categories): ...' tag "
-                        f"in General Comments -- tester must either pick a valid option or append "
-                        f"that tag with their own proposed category."
-                    )
+                has_old_style_tag = tag_re.search(general_comments)
+                problems.append(
+                    f"{row_label}: {name} scored '{score}' but has no Issue Category selected "
+                    f"from the dropdown -- mandatory as of 2026-12-02 even when no option fits "
+                    f"exactly; General Comments is no longer an accepted fallback for this"
+                    + (f" (note: it does have an old-style '{name} (Issue categories): ...' tag "
+                       f"-- that no longer satisfies the rule, but it's a useful hint for what "
+                       f"category actually fits)." if has_old_style_tag else ".")
+                )
 
         # Only "all Exceptional" is a common, legitimate pattern across many rows -- that's
         # just the bot doing well repeatedly. A repeated signature that contains a non-
@@ -236,9 +240,9 @@ def check(rows, issue_categories, max_col=MAIN_COLUMNS):
         problems.append(f"Missing rows entirely for (Round, ID): {missing_rounds_ids}")
 
     if not problems:
-        print("No completeness or Issue Category defects found -- all 24 rows present, all "
-              "scored pillars have either a valid category or a properly tagged General "
-              "Comments entry.")
+        print("No completeness or Issue Category defects found -- all 24 rows present, every "
+              "pillar scored below 'Exceptional' has a valid Issue Category selected from its "
+              "own dropdown.")
     else:
         for p in problems:
             print("- " + p)

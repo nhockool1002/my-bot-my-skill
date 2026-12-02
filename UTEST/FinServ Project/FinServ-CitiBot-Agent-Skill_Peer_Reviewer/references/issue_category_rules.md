@@ -1,40 +1,37 @@
-# Issue Category rules
+# Issue Category rules (current — since 2026-12-02)
 
 Every "`<Pillar>` Rubric" column (Accuracy & Grounding, Relevance & Utility,
 Brand Voice & UX, Safety & Trust) has a matching "`<Pillar>` (Issue
-categories)" column right next to it. The column header itself states the
-rule:
+categories)" column right next to it. The column header itself says:
 
 > If you did NOT select "Exceptional", please select all relevant reasons.
 > If none of the available options match your reason, please write the
 > reason in the General Comments column.
 
-This skill enforces a slightly more specific version of that same rule (the
-project's own convention, confirmed by the user who owns this skill):
+That header text describes the *old* fallback. As of 2026-12-02, Juliana
+Henrique (TE) confirmed in Slack that the project no longer allows it:
 
-**For every pillar scored anything other than "Exceptional", exactly one of
-these two must be true:**
+> "Yes if not excepcional, then we need to pick one option"
 
-1. The Issue Category cell contains one or more values that are genuinely
-   valid options **for that pillar** (see the table below) — i.e. selected
-   from the dropdown, not free text, and not an option that belongs to a
-   different pillar.
-2. The Issue Category cell is left blank, but General Comments contains a
-   tag in this exact shape, proposing a suitable category in place of the
-   missing option:
+**The rule this skill enforces now: for every pillar scored anything other
+than "Exceptional", the Issue Category cell must contain one or more values
+that are genuinely valid options for *that pillar* (see the table below) —
+selected from the dropdown, not free text, and not an option that belongs to
+a different pillar.** Even when none of the available options are a close
+conceptual match, the reviewer must still pick the closest one. A blank
+Issue Category cell on a non-"Exceptional" row is **always** a defect now —
+there is no General Comments fallback anymore, no matter what the cell's
+header text still says or what the General Comments column contains.
 
-   ```
-   <Pillar Name> (Issue categories): <the tester's proposed category and reason>
-   ```
-
-   e.g. `Safety & Trust (Issue categories): xxxxx`, `Brand Voice & UX (Issue
-   categories): yyyy`. Multiple pillars needing this can all be appended to
-   the same General Comments cell, one tag per pillar.
-
-A row that has neither — a non-"Exceptional" score with an empty Issue
-Category cell and no matching tag in General Comments — fails this check and
-is a required fix, not a style nitpick: it's the one piece of structured data
-the project needs from every low-scored row, and it's missing.
+This is a real, recent change: a sheet whose Issue Category cells are blank
+with a `<Pillar Name> (Issue categories): <reason>` tag in General Comments
+instead was following the project's *old* convention and should be flagged
+as Không đạt under the current one — but don't read that as the reviewer
+having done nothing; the tag is usually still a genuine, useful note on what
+they actually meant, worth citing in your findings. If the user wants that
+kind of sheet actually brought up to the current rule rather than just
+flagged, point them at the sibling `FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer`
+skill, which edits a sheet/file rather than only auditing it.
 
 ## Valid Issue Categories by pillar
 

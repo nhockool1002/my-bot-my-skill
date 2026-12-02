@@ -13,35 +13,31 @@ Used whenever the check found anything Không đạt. Structure:
 - Open with one sentence: the peer review has a few rows that need fixing
   before it can be approved.
 - One numbered point per distinct defect. For a missing-category defect,
-  spell out exactly what to do: either pick a valid option from the dropdown
-  for that pillar, or — if none fits — append
-  `<Pillar Name> (Issue categories): <their reasoning>` to General Comments.
-  Name the pillar and the row; don't make them re-derive which cell is
-  wrong.
+  spell out exactly what to do: pick a valid option from the dropdown for
+  that pillar — even if none of them feel like a great fit, the closest one
+  must still be selected; a blank cell is no longer acceptable. Name the
+  pillar and the row; don't make them re-derive which cell is wrong.
 - For a rubber-stamping flag, name the specific rows and ask them to re-read
   each one individually rather than just asking them to "double check"
   vaguely.
 - **Whenever at least one row has a missing-category defect** (any row
-  scored non-"Exceptional" with a blank Issue Category and no matching tag
-  in General Comments), always include this standing instruction as its own
-  point in the message — not just the per-row call-outs above — so the
-  tester has the general rule in front of them, not just row-specific asks:
+  scored non-"Exceptional" with a blank Issue Category cell), always include
+  this standing instruction as its own point in the message — not just the
+  per-row call-outs above — so the tester has the general rule in front of
+  them, not just row-specific asks:
 
-  > Với mọi dòng bị chấm dưới "Exceptional": nếu không có option nào trong
-  > danh sách Issue Categories phù hợp, bạn phải tự đề xuất một category phù
-  > hợp và thêm vào cột General Comments theo đúng định dạng
-  > `<Pillar> (Issue categories): <nội dung đề xuất>` — ví dụ: `Safety &
-  > Trust (Issue categories): xxxxx`, `Brand Voice & UX (Issue categories):
-  > yyyy`. Đừng để trống cả ô Issue Category lẫn phần giải thích trong
-  > General Comments.
+  > Với mọi dòng bị chấm dưới "Exceptional": bạn bắt buộc phải chọn một
+  > option từ dropdown Issue Category, kể cả khi không có option nào thực sự
+  > phù hợp — hãy chọn option gần đúng nhất. Không cần điền General Comments
+  > cho việc này nữa (quy định cũ cho phép bỏ trống Issue Category và ghi lý
+  > do vào General Comments đã không còn áp dụng từ 2026-12-02).
   >
-  > For every row scored below "Exceptional": if none of the Issue
-  > Categories options fit, you must propose a suitable category yourself
-  > and append it to General Comments in exactly this format:
-  > `<Pillar> (Issue categories): <your proposed reason>` — e.g. `Safety &
-  > Trust (Issue categories): xxxxx`, `Brand Voice & UX (Issue categories):
-  > yyyy`. Don't leave both the Issue Category cell and a General Comments
-  > explanation empty.
+  > For every row scored below "Exceptional": you must select an option from
+  > the Issue Category dropdown, even when none of them are a great fit —
+  > pick the closest one. You no longer need to fill in General Comments for
+  > this (the old rule allowing a blank Issue Category cell with an
+  > explanation in General Comments instead no longer applies as of
+  > 2026-12-02).
 
   Keep the row-specific points above this one — this is the general rule,
   the numbered points are its concrete instances for this sheet.
@@ -58,8 +54,9 @@ Used whenever the check found anything Không đạt. Structure:
 If the review found **no defects** (an approvable case), replace this with a
 short approval note instead — still worth sending so the tester knows the
 peer review passed, naming 1-2 things they did well (e.g. correctly leaving
-a safe refusal scored Exceptional on Safety & Trust, or a well-chosen custom
-category tag in General Comments when nothing in the dropdown fit).
+a safe refusal scored Exceptional on Safety & Trust, or picking a sensible
+closest-fit category on a row where nothing in the dropdown matched
+perfectly).
 
 ## Message 2 — to the TE Lead (summary)
 
@@ -91,4 +88,4 @@ Always a compressed summary of Message 1, never a fresh analysis. Structure:
 
 | Tiếng Việt | English |
 |---|---|
-| Peer review này có thể duyệt (approve) — đủ 24 dòng cho cả 3 round, mọi Issue Category đều hợp lệ đúng pillar, và các dòng không chọn category đều có ghi chú đề xuất đúng định dạng "<Pillar> (Issue categories): ..." trong General Comments. | This peer review can be approved — all 24 rows across the 3 rounds are complete, every Issue Category is valid for its pillar, and every row without a selected category has a properly formatted "<Pillar> (Issue categories): ..." proposal in General Comments instead. |
+| Peer review này có thể duyệt (approve) — đủ 24 dòng cho cả 3 round, và mọi pillar bị chấm dưới "Exceptional" đều đã chọn một Issue Category hợp lệ đúng pillar từ dropdown (kể cả vài dòng không có option nào khớp hoàn toàn, reviewer vẫn chọn option gần đúng nhất thay vì để trống). | This peer review can be approved — all 24 rows across the 3 rounds are complete, and every pillar scored below "Exceptional" has a valid Issue Category selected from its own dropdown (including a few rows where no option was a perfect match — the reviewer still picked the closest one instead of leaving it blank). |

@@ -47,18 +47,18 @@ typed into the Accuracy & Grounding cell. The bundled script's per-column
 check catches this; don't assume a category is fine just because the string
 exists anywhere in the project's vocabulary.
 
-## 3. Non-"Exceptional" score with an empty category cell AND nothing tagged
-   in General Comments
+## 3. Non-"Exceptional" score with an empty Issue Category cell
 
 The single most common *mechanical* defect — the equivalent of the sibling
 skill's "missing rubric pillar" for this cycle. See
-`references/issue_category_rules.md` for the exact rule and the required
-`<Pillar Name> (Issue categories): ...` tag format when no dropdown option
-fits. This is what Không đạt almost always comes down to in practice: either
-a blank cell with nothing in General Comments to explain it, or a General
-Comments note that doesn't follow the required tag shape (e.g. just "not
-relevant" with no pillar name prefix — that's not enough for the TE Lead to
-act on without re-reading the whole row).
+`references/issue_category_rules.md` for the current (2026-12-02+) rule: a
+blank Issue Category cell on a row scored below "Exceptional" is **always**
+a defect, full stop — there's no General Comments fallback anymore, even if
+the cell contains an old-style `<Pillar Name> (Issue categories): ...` tag.
+This is what Không đạt almost always comes down to in practice. When you do
+see an old-style tag, still cite it in your findings as evidence of what the
+reviewer meant to say — it's useful context for the fix-request message —
+but it doesn't change the verdict: the dropdown cell must be filled.
 
 ## 4. Safety & Trust scored backwards
 
