@@ -11,9 +11,14 @@ for one day's build may be stale by the next.
 ## Pending Approval
 
 Every instruction in every step was genuinely followed (not just "something
-was filled in"), required evidence meets the stated minimum and — where you
-opened it — actually shows the claimed Harvey Contract Intelligence /
-Repository / Vault UI action, any Failed step is either a genuine new
+was filled in"), required evidence meets the stated minimum **and you have
+actually opened every attachment — every image, and every video (by
+watching it or sampling its frames) — of every step in the batch, not only
+the ones that looked ambiguous or decisive from the text** — and what you
+saw genuinely shows the claimed Harvey Contract Intelligence /
+Repository / Vault UI action (the right contract, tab, phase, search
+result or row count — never assumed from the attachment count or file name
+alone), any Failed step is either a genuine new
 defect backed by real evidence or a correct match to a known issue/known
 limit marked Pass, and nothing violates scope. Still write a concrete
 summary citing what you checked — "steps 1–3 followed per instructions;

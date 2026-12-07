@@ -152,16 +152,31 @@ Work through every step of each run:
 1. **Did the tester actually do what the instruction asked?** Compare
    `actualResult`/`comment`/attachments against the step's `INSTRUCTION` and
    `EXPECTED_RESULT` modules — not just whether something was filled in.
-2. **Is the required evidence present and real?**
-   `MINIMUM_REQUIRED_ATTACHMENTS.attachments.length` should meet
-   `.minNumberOfAttachments`. Screenshots are mandatory for every bug; MP4
+2. **Is the required evidence present, and does its actual content hold
+   up?** `MINIMUM_REQUIRED_ATTACHMENTS.attachments.length` meeting
+   `.minNumberOfAttachments` is a necessary check, never a sufficient one —
+   **matching the required count is not itself a verdict.** For every run
+   in the batch, resolve every attachment's `storageUrl` (navigate the
+   logged-in browser tab to it, or — faster for a batch — read the
+   redirect's final signed S3 URL and download all of them in one pass) and
+   actually open each one: view every screenshot/image and watch or sample
+   every video (extract frames from a long one if needed). Read what it
+   shows against that step's own `INSTRUCTION` and `EXPECTED_RESULT` text —
+   does the picture genuinely show the claimed Harvey UI state and action
+   on the Contract Intelligence / Repository / Vault screens (the right
+   contract, the right tab, the right phase/search result/review-table
+   count — not a mismatched, reused, or irrelevant file)? Do this for every
+   step of every run before classifying any of them, not only the ones that
+   look ambiguous, Failed, or decisive from the text alone — a step's own
+   `actualResult`/`comment` text can describe a real defect (e.g. a tester
+   noting they had to trigger something manually that was supposed to be
+   automatic) that no screenshot will contradict or confirm on its own, so
+   the text and the image/video evidence are both required reads, never a
+   substitute for each other. Screenshots are mandatory for every bug; MP4
    (under 5 minutes) is required for Functional/Performance bugs per this
    cycle's Issue Reporting Instructions — a Failed step citing a new bug
    with only a screenshot and no video (or vice versa, where video is
-   required) is incomplete. Open the attachment when a step is ambiguous,
-   Failed, or decisive, and confirm it actually shows the claimed Harvey UI
-   action on the Contract Intelligence / Repository / Vault screens — not a
-   mismatched or irrelevant file.
+   required) is incomplete.
 3. **Does a Failed step match a known issue or a known, documented limit?**
    Check both Step 2's cycle-wide Known Issues list and the per-case text
    from Step 3, and the known limits in
