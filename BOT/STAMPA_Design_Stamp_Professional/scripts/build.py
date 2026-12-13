@@ -2,12 +2,12 @@
 Chạy: python3 build.py [thư_mục_đầu_ra]   (mặc định: thư mục cha của script)
 Ghi ra: <out>/svg/<biến thể>/<quốc gia>/<slug>--<khuôn>.svg, <out>/manifest.json, <out>/gallery/stamps.json
 """
-import json, math, os, sys, unicodedata
+import json, math, os, re, sys, unicodedata
 from xml.sax.saxutils import escape as esc
 from data import DEST, COUNTRIES, COUNTRY_EN, REGION
 from icons import ICONS
 import importlib
-for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5"):
+for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5", "icons_x6", "icons_x7", "icons_x8", "icons_x9"):
     try: ICONS.update(importlib.import_module(_m).ICONS)
     except ImportError: pass
 
@@ -21,6 +21,7 @@ INKS = {
     "CA":  ("#1F6A75", "#276B78", "#7CC6D0"),   # Trung Á
     "SA":  ("#B55D2B", "#8F3E3B", "#EDA474"),   # Nam Á
     "WA":  ("#9C5B2D", "#A34832", "#E2AB7C"),   # Tây Á
+    "EU":  ("#2E5885", "#2E5885", "#8FB1DB"),   # Châu Âu (bảng màu chỉ có 1 màu → alt dùng lại)
 }
 VARIANTS = {  # tên: ghi chú
     "primary": "Mặc định — nền sáng, màu mực khu vực",
@@ -74,7 +75,7 @@ def safe(frame, y, above):
 def est(text, size, spacing=0.0):
     w = 0.0
     for ch in text:
-        if unicodedata.category(ch) in ("Mn", "Mc") or ch in "្ั": continue
+        if unicodedata.category(ch) in ("Mn", "Mc") or ch in "្ั\u00ad": continue
         if ch == " ": w += 0.3 * size
         elif ch in "•·": w += 0.4 * size
         elif "\u1000" <= ch <= "\u109f": w += 0.85 * size       # Myanmar (chữ rộng)
@@ -94,11 +95,20 @@ def fit_attr(width, limit):
     return f' textLength="{limit:.0f}" lengthAdjust="spacingAndGlyphs"' if width > limit else ""
 
 
+# Khoá nhóm phụ trong dữ liệu → mã ISO thật (VD phần châu Âu của Nga nằm ở khối "RU_EU", vẫn là RU)
+ISO_ALIAS = {"RU_EU": "RU"}
+
+
+def iso_of(cc):
+    return ISO_ALIAS.get(cc, cc)
+
+
 def top_line(cc, native, frame, y):
     """Chọn dạng dài nhất còn vừa: bản gốc • QUỐC GIA • ISO → bản gốc • ISO → bản gốc → QUỐC GIA • ISO → ISO.
     Cho phép ép chữ (textLength) tối đa ~25%; khuôn bát giác hẹp nên hay rơi xuống dạng ngắn."""
     lim = safe(frame, y, True)
-    cands = ([f"{native} • {COUNTRY_EN[cc]} • {cc}", f"{native} • {cc}", native] if native else []) + [f"{COUNTRY_EN[cc]} • {cc}", cc]
+    iso = iso_of(cc)
+    cands = ([f"{native} • {COUNTRY_EN[cc]} • {iso}", f"{native} • {iso}", native] if native else []) + [f"{COUNTRY_EN[cc]} • {iso}", iso]
     for n, t in enumerate(cands):
         w = est(t, 9.5, 1.4)
         if w <= lim / (0.85 if n == 0 else 0.75) or t == cands[-1]:
@@ -108,10 +118,12 @@ def top_line(cc, native, frame, y):
 def split_name(name):
     """Tách 2 dòng cân nhất, ngắt ở dấu cách hoặc sau dấu gạch nối."""
     import re
-    cuts = [m.end() for m in re.finditer(r" |-", name)]
+    cuts = [m.end() for m in re.finditer(r" |-|\u00ad", name)]
     best = None
     for c in cuts:
         a, b = name[:c].rstrip(), name[c:].lstrip()
+        if a.endswith("\u00ad"): a = a[:-1] + "-"   # ngắt mềm → gạch nối hiển thị
+        a, b = a.replace("\u00ad", ""), b.replace("\u00ad", "")
         if not a or not b: continue
         if b.startswith("– "): a, b = a + " –", b[2:]
         m = max(est(a, 14), est(b, 14))
@@ -123,8 +135,8 @@ def name_lines(name, frame):
     w = est(name, 14)
     y1 = LAYOUT1[frame][1][0]
     lim = safe(frame, y1, False)
-    if w <= lim: return [(name, "")], LAYOUT1[frame]
-    if " " not in name and "-" not in name: return [(name, fit_attr(w, lim))], LAYOUT1[frame]
+    if w <= lim: return [(name.replace("\u00ad", ""), "")], LAYOUT1[frame]
+    if not re.search(r" |-|\u00ad", name): return [(name, fit_attr(w, lim))], LAYOUT1[frame]
     lay = LAYOUT2[frame]
     lines = split_name(name)
     out = []
@@ -185,7 +197,7 @@ def emit(cc, slug, frame_rec, icon, native, name):
         for v in VARIANTS:
             ink, acc = ink_for(cc, v)
             date = "· · ·" if v == "unvisited" else DATE
-            p = f"svg/{v}/{cc}/{slug}--{FSLUG[fr]}.svg"
+            p = f"svg/{v}/{iso_of(cc)}/{slug}--{FSLUG[fr]}.svg"
             open(os.path.join(ROOT, p), "w").write(stamp_svg(fr, icon, native, cc, name, ink, acc, date))
             files[fr][v] = p
         svgs[fr] = stamp_svg(fr, icon, native, cc, name, "var(--ink)", "var(--acc)", "§DATE§")
@@ -197,7 +209,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "gallery"), exist_ok=True)
     for v in VARIANTS:
         for cc in DEST:
-            os.makedirs(os.path.join(ROOT, "svg", v, cc), exist_ok=True)
+            os.makedirs(os.path.join(ROOT, "svg", v, iso_of(cc)), exist_ok=True)
     i = 0
     for cc, c in COUNTRIES.items():
         files, svgs = emit(cc, "_country", "C", c["icon"], c["native"], c["name"])
@@ -211,9 +223,9 @@ def main():
         for r in rows:
             files, svgs = emit(cc, r["slug"], r["frame"], r["icon"], r["native"], upper(cc, r["name"]))
             k = i % 4; i += 1
-            item = dict(country=cc, region=REGION[cc], slug=r["slug"], name=r["name"], native=r["native"], recommended=r["frame"],
+            item = dict(country=iso_of(cc), **({"group": cc} if cc != iso_of(cc) else {}), region=REGION[cc], slug=r["slug"], name=r["name"].replace("\u00ad", ""), native=r["native"], recommended=r["frame"],
                         frame_reason=FRAME_WHY[r["frame"]], icon=r["icon"], landmark_vi=r["lm_vi"], landmark_en=r["lm_en"],
-                        microcopy_vi=VI_T[k].format(n=r["name"], l=lc_first(r["lm_vi"])), microcopy_en=EN_T[k].format(n=r["name"], l=r["lm_en"]), files=files)
+                        microcopy_vi=VI_T[k].format(n=r["name"].replace("\u00ad", ""), l=lc_first(r["lm_vi"])), microcopy_en=EN_T[k].format(n=r["name"].replace("\u00ad", ""), l=r["lm_en"]), files=files)
             manifest.append(item); gallery.append(dict({k2: item[k2] for k2 in item if k2 != "files"}, svgs=svgs))
     json.dump(manifest, open(os.path.join(ROOT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
     json.dump(gallery, open(os.path.join(ROOT, "gallery", "stamps.json"), "w"), ensure_ascii=False, separators=(",", ":"))

@@ -59,3 +59,53 @@ cedar | Cây tuyết tùng Lebanon (tán tầng ngang) | icons_x4
 azadi_tower | Tháp Azadi Tehran (vòm cong chân rộng) | icons_x4
 windcatcher | Tháp đón gió (badgir) Yazd trên mái nhà gạch | icons_x4
 pyramids | Kim tự tháp Giza (2 kim tự tháp + mặt trời) | icons_x5
+# ---- Châu Âu ----
+eiffel | Tháp Eiffel (4 chân vòm, 2 tầng, kim) | icons_x6
+cathedral | Nhà thờ Gothic mặt tiền 2 tháp nhọn + cửa sổ hoa hồng (Notre-Dame, Köln, Reims) | icons_x6
+mont_saint_michel | Mont-Saint-Michel: đảo đá, tu viện chóp nhọn trên đỉnh, nước triều | icons_x6
+chateau | Lâu đài Pháp vùng Loire: thân dài, tháp tròn mái nón | icons_x6
+fairy_castle | Lâu đài cổ tích Neuschwanstein: nhiều tháp mảnh trên vách núi | icons_x6
+palace | Cung điện Baroque: mặt tiền dài, cửa sổ đều, khối giữa có trán tường/vòm (Versailles, Schönbrunn, Buckingham, Monaco) | icons_x6
+brandenburg_gate | Cổng Brandenburg: 6 cột + xà + cỗ xe tứ mã | icons_x6
+atomium | Atomium Brussels: 9 quả cầu nối khối lập phương nghiêng | icons_x6
+windmill | Cối xay gió Hà Lan (4 cánh, thân thon) | icons_x6
+tulips | Cánh đồng hoa tulip (3–4 bông + luống) | icons_x6
+gabled_houses | Dãy nhà đầu hồi kênh đào (Amsterdam, Bruges, Nyhavn) + mặt nước | icons_x6
+matterhorn | Núi Matterhorn (chóp nhọn lệch đặc trưng) | icons_x6
+big_ben | Tháp đồng hồ Big Ben (Elizabeth Tower) | icons_x7
+tower_bridge | Cầu Tháp London (2 tháp Gothic + nhịp bascule + dây cáp) | icons_x7
+standing_stones | Vòng đá Stonehenge (trilithon) | icons_x7
+cliffs | Vách đá ven biển (Cliffs of Moher, Étretat, Dover) | icons_x7
+castle | Lâu đài trung cổ: tường răng cưa, tháp vuông/tròn, cổng (Edinburgh, Bran, Malbork…) | icons_x7
+chalet | Nhà gỗ chalet Alps mái dốc + núi tuyết | icons_x7
+cable_car | Cáp treo cabin trên dây giữa núi | icons_x7
+sagrada_familia | Sagrada Família: cụm tháp nhọn hình thoi đục lỗ | icons_x7
+belem_tower | Tháp Belém Lisbon (tháp Manueline bên sông) | icons_x7
+tram | Tàu điện leo dốc Lisbon / xe điện cổ | icons_x7
+aqueduct | Cầu dẫn nước La Mã nhiều vòm 2 tầng (Segovia, Pont du Gard) | icons_x7
+gibraltar_rock | Núi đá Gibraltar (khối đá vươn ra biển) | icons_x7
+colosseum | Đấu trường Colosseum (vòm cung nhiều tầng, một bên vỡ) | icons_x8
+pisa_tower | Tháp nghiêng Pisa | icons_x8
+gondola | Thuyền gondola Venice + cầu vòm / cọc gondola | icons_x8
+basilica_dome | Vòm thánh đường lớn (Duomo Florence, St Peter's) | icons_x8
+campanile | Tháp chuông Ý (campanile) + mái nhà phố cổ | icons_x8
+trulli | Nhà trulli Alberobello mái nón đá | icons_x8
+greek_temple | Đền Hy Lạp (Parthenon): bậc, hàng cột, trán tường tam giác | icons_x8
+cyclades | Nhà trắng mái vòm xanh Santorini trên vách + biển | icons_x8
+meteora | Tu viện Meteora trên đỉnh cột đá | icons_x8
+olive_tree | Cây ô liu thân xoắn | icons_x8
+vineyard | Vườn nho: hàng nho trên đồi + chùm nho | icons_x8
+lavender | Cánh đồng oải hương (luống song song hội tụ) | icons_x8
+fjord | Vịnh hẹp fjord: vách núi dốc hai bên + nước | icons_x9
+aurora | Bắc cực quang trên núi tuyết/rừng thông | icons_x9
+viking_ship | Thuyền Viking (đầu rồng, buồm vuông, khiên) | icons_x9
+stave_church | Nhà thờ gỗ stave Na Uy (mái tầng dốc, đầu rồng) | icons_x9
+geyser | Mạch nước phun Geysir | icons_x9
+puffin | Chim hải âu cổ rụt (puffin) trên đá | icons_x9
+glacier | Sông băng / lưỡi băng giữa núi | icons_x9
+old_town_spires | Phố cổ nhiều chóp nhọn (Tallinn, Riga, Prague) | icons_x9
+kremlin_tower | Tháp Spasskaya điện Kremlin (tháp chóp nhọn + đồng hồ + ngôi sao) | icons_x9
+parliament | Toà nhà Quốc hội Budapest (Gothic phục hưng, vòm giữa, nhiều chóp) | icons_x9
+stone_bridge | Cầu đá cổ có tháp cổng (Charles Bridge, Mostar) | icons_x9
+wooden_church | Nhà thờ gỗ Carpathia (tháp chóp rất cao, mái gỗ) | icons_x9
+sunflower | Cánh đồng hướng dương | icons_x9
