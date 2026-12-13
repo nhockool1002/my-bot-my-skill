@@ -1,5 +1,5 @@
 # Vùng hải ngoại của Pháp (3 khối theo đại dương, đều là FR — build.ISO_ALIAS) + Greenland (GL, thuộc Vương quốc Đan Mạch, địa lý Bắc Mỹ)
-REGION = {"FR_AM": "AM", "FR_AF": "AF", "FR_OC": "OC", "GL": "AM"}
+REGION = {"FR_AM": "AMC", "FR_AF": "AFE", "FR_OC": "OC", "GL": "AMN"}
 COUNTRIES = {
     "GL": dict(name="GREENLAND", en="Greenland", native="", icon="iceberg", lm_vi="Vịnh băng Ilulissat", lm_en="the Ilulissat Icefjord"),
 }

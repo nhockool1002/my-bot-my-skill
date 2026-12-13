@@ -114,3 +114,55 @@ iceberg | Tảng băng trôi trên mặt nước (Ilulissat, Greenland) | icons_
 whale_tail | Đuôi cá voi lưng gù nhô khỏi mặt nước | icons_x10
 penguin | Chim cánh cụt đứng trên băng (Kerguelen, Crozet) | icons_x10
 kanak_hut | Nhà mái nón Kanak (grande case) + cây thông Araucaria (Nouvelle-Calédonie) | icons_x10
+# ---- Châu Mỹ ----
+statue_liberty | Tượng Nữ thần Tự do (vương miện tia, tay giơ đuốc, bệ) | icons_x11
+golden_gate | Cầu treo Golden Gate (2 tháp, dây võng) | icons_x11
+canyon | Hẻm núi Grand Canyon (vách tầng, sông dưới đáy) | icons_x11
+cactus | Xương rồng saguaro + sa mạc | icons_x11
+maple_leaf | Lá phong Canada | icons_x11
+moose | Nai sừng tấm (gạc bản rộng) | icons_x11
+totem_pole | Cột totem Bắc Mỹ (mặt chạm chồng, cánh chim trên đỉnh) | icons_x11
+bison | Bò rừng bison | icons_x11
+maya_pyramid | Kim tự tháp Maya (Chichén Itzá: bậc + đền trên đỉnh + cầu thang) | icons_x11
+classic_car | Xe cổ Havana (ô tô thập niên 50) | icons_x11
+canal_lock | Âu tàu kênh Panama (tàu trong âu, cửa âu) | icons_x11
+coffee | Cành cà phê + hạt / cối xay cà phê vùng trồng | icons_x11
+sugarloaf | Núi Sugarloaf Rio + cáp treo + vịnh | icons_x12
+machu_picchu | Machu Picchu (ruộng bậc đá + đỉnh Huayna Picchu) | icons_x12
+llama | Lạc đà không bướu llama/alpaca | icons_x12
+moai | Tượng Moai đảo Phục Sinh | icons_x12
+toucan | Chim toucan mỏ lớn trên cành | icons_x12
+tortoise | Rùa khổng lồ Galápagos / rùa cạn | icons_x12
+palm_hut | Chòi lá nhiệt đới bên bãi biển (Caribe, Thái Bình Dương) | icons_x12
+# ---- Châu Phi ----
+sphinx | Tượng Nhân sư Giza + kim tự tháp phía sau | icons_x12
+baobab | Cây bao báp | icons_x12
+giraffe | Hươu cao cổ | icons_x12
+lion | Sư tử đực (bờm) | icons_x12
+zebra | Ngựa vằn | icons_x12
+kilimanjaro | Núi Kilimanjaro (đỉnh bằng phủ tuyết) + keo dù | icons_x13
+table_mountain | Núi Bàn Cape Town (đỉnh phẳng) + vịnh | icons_x13
+mud_mosque | Thánh đường gạch bùn Djenné / Timbuktu (tháp có cọc gỗ nhô) | icons_x13
+horseshoe_gate | Cổng vòm móng ngựa Maroc (Bab) có hoa văn | icons_x13
+rock_church | Nhà thờ đá đục Lalibela (khối hình chữ thập nhìn từ trên + hố) | icons_x13
+acacia | Cây keo dù trên thảo nguyên + hoàng hôn | icons_x13
+gorilla | Khỉ đột núi | icons_x13
+flamingo | Hồng hạc đứng một chân | icons_x13
+obelisk | Bia đá Aksum / cột obelisk | icons_x13
+lemur | Vượn cáo đuôi khoang Madagascar | icons_x13
+# ---- Châu Đại Dương ----
+sydney_opera | Nhà hát Opera Sydney (các vỏ sò) | icons_x13
+uluru | Núi đá Uluru (khối đá thuôn dài) | icons_x13
+kangaroo | Chuột túi | icons_x14
+koala | Gấu túi koala trên cành bạch đàn | icons_x14
+kiwi_bird | Chim kiwi | icons_x14
+silver_fern | Lá dương xỉ bạc New Zealand | icons_x14
+outrigger | Thuyền độc mộc có phao (outrigger) Thái Bình Dương | icons_x14
+sea_turtle | Rùa biển bơi | icons_x14
+# ---- Vùng cực ----
+polar_bear | Gấu Bắc Cực trên băng | icons_x14
+research_station | Trạm nghiên cứu Nam Cực (nhà trên cọc, ăng-ten, cờ) | icons_x14
+pole_marker | Cột mốc Cực Nam (cột sọc + quả cầu kim loại) | icons_x14
+igloo | Lều tuyết igloo | icons_x14
+dog_sled | Xe trượt tuyết chó kéo | icons_x14
+seal | Hải cẩu nằm trên băng | icons_x14

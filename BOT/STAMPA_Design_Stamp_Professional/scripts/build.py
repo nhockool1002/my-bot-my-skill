@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape as esc
 from data import DEST, COUNTRIES, COUNTRY_EN, REGION
 from icons import ICONS
 import importlib
-for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5", "icons_x6", "icons_x7", "icons_x8", "icons_x9", "icons_x10"):
+for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5", "icons_x6", "icons_x7", "icons_x8", "icons_x9", "icons_x10", "icons_x11", "icons_x12", "icons_x13", "icons_x14"):
     try: ICONS.update(importlib.import_module(_m).ICONS)
     except ImportError: pass
 
@@ -25,7 +25,10 @@ INKS = {
     "AM":  ("#5E4B8A", "#A35C36", "#B3A6DD"),   # Châu Mỹ
     "AF":  ("#8C6B23", "#5F6B2E", "#D9BC74"),   # Châu Phi
     "OC":  ("#1D6B73", "#2D6E5A", "#7FC8CF"),   # Châu Đại Dương
+    "PO":  ("#355C7D", "#5A6F8A", "#A9C6DE"),   # Vùng cực (Nam Cực, Bắc Cực, đảo cận cực)
 }
+# Tiểu vùng (dùng để nhóm trong gallery) → bảng mực của châu lục
+REGION_INK = {"AMN": "AM", "AMC": "AM", "AMS": "AM", "AFN": "AF", "AFW": "AF", "AFC": "AF", "AFE": "AF", "AFS": "AF"}
 VARIANTS = {  # tên: ghi chú
     "primary": "Mặc định — nền sáng, màu mực khu vực",
     "alt": "Màu phụ khu vực — phân biệt 2 điểm gần nhau",
@@ -37,11 +40,12 @@ VARIANTS = {  # tên: ghi chú
 def ink_for(cc, v="primary"):
     """(màu mực, màu nhấn) của quốc gia cc ở biến thể v."""
     if v == "unvisited": return ("#A3A8A4", "#A3A8A4")
-    return (INKS[REGION[cc]][("primary", "alt", "dark").index(v)], "#D9553F")
+    r = REGION[cc]
+    return (INKS[REGION_INK.get(r, r)][("primary", "alt", "dark").index(v)], "#D9553F")
 FONT = ("'Be Vietnam Pro', 'Noto Sans', 'Noto Sans Thai', 'Noto Sans Lao', 'Noto Sans Khmer', 'Noto Sans Myanmar', "
         "'Noto Sans SC', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', 'Noto Sans Hebrew', "
         "'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Sinhala', 'Noto Sans Thaana', 'Noto Serif Tibetan', "
-        "'Noto Sans Georgian', 'Noto Sans Armenian', sans-serif")
+        "'Noto Sans Georgian', 'Noto Sans Armenian', 'Noto Sans Ethiopic', sans-serif")
 MONO = "ui-monospace, 'SF Mono', Menlo, monospace"
 
 OCT_OUT = "163.9,120.6 120.6,163.9 59.4,163.9 16.1,120.6 16.1,59.4 59.4,16.1 120.6,16.1 163.9,59.4"
@@ -86,6 +90,7 @@ def est(text, size, spacing=0.0):
         elif "\u0590" <= ch <= "\u07bf": w += 0.55 * size       # Hebrew / Arabic / Thaana
         elif "\u0900" <= ch <= "\u0dff": w += 0.62 * size       # Ấn Độ, Bengal, Sinhala…
         elif "\u0f00" <= ch <= "\u0fff": w += 0.6 * size        # Tây Tạng
+        elif "\u1200" <= ch <= "\u139f": w += 0.8 * size        # Ge'ez (Ethiopia, Eritrea)
         elif ord(ch) > 0x2e80: w += 1.0 * size                  # CJK / Hangul
         elif ch.isdigit(): w += 0.62 * size
         elif ch in ".,'–-": w += 0.35 * size
@@ -99,7 +104,7 @@ def fit_attr(width, limit):
 
 
 # Khoá nhóm phụ trong dữ liệu → mã ISO thật (VD phần châu Âu của Nga nằm ở khối "RU_EU", vẫn là RU)
-ISO_ALIAS = {"RU_EU": "RU", "FR_AM": "FR", "FR_AF": "FR", "FR_OC": "FR"}
+ISO_ALIAS = {"RU_EU": "RU", "FR_AM": "FR", "FR_AF": "FR", "FR_OC": "FR", "EG_SINAI": "EG"}
 
 
 def iso_of(cc):
@@ -203,7 +208,7 @@ def emit(cc, slug, frame_rec, icon, native, name):
             p = f"svg/{v}/{iso_of(cc)}/{slug}--{FSLUG[fr]}.svg"
             open(os.path.join(ROOT, p), "w").write(stamp_svg(fr, icon, native, cc, name, ink, acc, date))
             files[fr][v] = p
-        svgs[fr] = stamp_svg(fr, icon, native, cc, name, "var(--ink)", "var(--acc)", "§DATE§")
+        svgs[fr] = stamp_svg(fr, icon, native, cc, name, "var(--ink)", "var(--acc)", "§DATE§").replace(FONT, "§F§").replace(MONO, "§M§")  # gallery tự thay lại
     return files, svgs
 
 

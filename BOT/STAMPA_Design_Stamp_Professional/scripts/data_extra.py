@@ -1,13 +1,12 @@
-# Vùng châu Á bổ sung: Bán đảo Sinai (Ai Cập — chỉ 2 tỉnh nằm ở châu Á), đảo Christmas & quần đảo Cocos (Keeling) (lãnh thổ hải ngoại của Úc, nằm ở Ấn Độ Dương cạnh Java)
-REGION = {"EG": "WA", "CX": "SEA", "CC": "SEA"}
+# Vùng châu Á bổ sung: Bán đảo Sinai (khối EG_SINAI — alias EG; dấu quốc gia Ai Cập + các tỉnh còn lại ở module châu Phi), đảo Christmas & quần đảo Cocos (Keeling) (lãnh thổ hải ngoại của Úc, nằm ở Ấn Độ Dương cạnh Java)
+REGION = {"EG_SINAI": "WA", "CX": "SEA", "CC": "SEA"}
 COUNTRIES = {
-    "EG": dict(name="EGYPT", en="Egypt", native="مصر", icon="pyramids", lm_vi="Kim tự tháp Giza", lm_en="the Pyramids of Giza"),
     "CX": dict(name="CHRISTMAS ISLAND", en="Christmas Island", native="", icon="crab", lm_vi="Cua đỏ di cư", lm_en="the red crab migration"),
     "CC": dict(name="COCOS ISLANDS", en="the Cocos (Keeling) Islands", native="", icon="island", lm_vi="Đảo san hô Cocos", lm_en="the Cocos atoll"),
 }
-COUNTRY_EN = {"EG": "EGYPT", "CX": "CHRISTMAS ISLAND", "CC": "COCOS ISLANDS"}
+COUNTRY_EN = {"EG_SINAI": "EGYPT", "CX": "CHRISTMAS ISLAND", "CC": "COCOS ISLANDS"}
 BLOCKS = {
-"EG": """
+"EG_SINAI": """
 north-sinai|North Sinai|شمال سيناء|O|beach|Biển El Arish|the El Arish beaches
 south-sinai|South Sinai|جنوب سيناء|G|fort|Núi Sinai – Tu viện Thánh Catherine|Mount Sinai and Saint Catherine's Monastery
 """,

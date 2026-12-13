@@ -435,7 +435,7 @@ DEST = {"VN": rows(VN), "TH": rows(TH), "LA": rows(LA), "KH": rows(KH), "MM": ro
 
 # ---- Khu vực châu Á khác (mỗi module: REGION, COUNTRIES, COUNTRY_EN, BLOCKS) ----
 import importlib as _il
-for _m in ("data_ea", "data_ea2", "data_na_ca", "data_sa", "data_wa1", "data_wa2", "data_extra", "data_eu1", "data_eu2", "data_eu3", "data_eu4", "data_eu5", "data_eu6", "data_overseas"):
+for _m in ("data_ea", "data_ea2", "data_na_ca", "data_sa", "data_wa1", "data_wa2", "data_extra", "data_eu1", "data_eu2", "data_eu3", "data_eu4", "data_eu5", "data_eu6", "data_overseas", "data_am1", "data_am2", "data_am3", "data_am4", "data_am5", "data_af1", "data_af2", "data_af3", "data_af4", "data_af5", "data_af6", "data_oc", "data_polar"):
     try:
         _mod = _il.import_module(_m)
     except ModuleNotFoundError: continue

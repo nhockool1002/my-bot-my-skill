@@ -1,6 +1,6 @@
 ---
 name: STAMPA_Design_Stamp_Professional
-description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho 106 quốc gia & vùng lãnh thổ: toàn châu Á — Đông Nam Á, Đông Á, Bắc Á, Trung Á, Nam Á, Tây Á, kể cả Sinai, Christmas, Cocos — toàn châu Âu, 13 vùng hải ngoại của Pháp và Greenland; 1.804 tỉnh/bang/vùng). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
+description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho TOÀN THẾ GIỚI — đủ 249 mã ISO 3166-1 + Kosovo + Vùng Bắc Cực: 238 quốc gia/vùng lãnh thổ, 3.459 tỉnh/bang/vùng, mọi châu lục và Nam Cực). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
 ---
 
 # Stampa — Passport Stamp Designer
@@ -56,6 +56,7 @@ dù cũng là UNESCO; Huế → BÁT GIÁC vì cố đô). Nói rõ lý do chọ
 | Châu Mỹ | `#5E4B8A` / `#A35C36` |
 | Châu Phi | `#8C6B23` / `#5F6B2E` |
 | Châu Đại Dương | `#1D6B73` / `#2D6E5A` |
+| Vùng cực (Nam Cực, Bắc Cực, đảo cận cực) | `#355C7D` / `#5A6F8A` |
 
 Màu nhấn duy nhất: `#D9553F` (ink-red) — chỉ cho **1 điểm nhỏ** trên biểu tượng (mặt trời,
 đèn hải đăng, lá cờ…) **và** dòng ngày đóng.
@@ -70,7 +71,7 @@ Màu nhấn duy nhất: `#D9553F` (ink-red) — chỉ cho **1 điểm nhỏ** tr
 | `unvisited` | `#A3A8A4` | `#A3A8A4` | Chưa đến: đơn sắc xám, dòng ngày = `· · ·` |
 
 Mực nền tối theo khu vực (đã kiểm trên nền #121412): Đông Nam Á `#7CC49A` · Đông Á `#E8938B` ·
-Bắc Á `#93BAD6` · Trung Á `#7CC6D0` · Nam Á `#EDA474` · Tây Á `#E2AB7C` · Châu Âu `#8FB1DB` · Châu Mỹ `#B3A6DD` · Châu Phi `#D9BC74` · Châu Đại Dương `#7FC8CF`. Khu vực khác: làm sáng màu #1
+Bắc Á `#93BAD6` · Trung Á `#7CC6D0` · Nam Á `#EDA474` · Tây Á `#E2AB7C` · Châu Âu `#8FB1DB` · Châu Mỹ `#B3A6DD` · Châu Phi `#D9BC74` · Châu Đại Dương `#7FC8CF` · Vùng cực `#A9C6DE`. Khu vực khác: làm sáng màu #1
 đến khi đọc rõ trên nền tối, giữ cùng sắc độ.
 
 ## 4. Chữ & bố cục
@@ -150,11 +151,17 @@ python3 scripts/build.py <thư_mục_đầu_ra>
   RS 25, XK 7, MK 8, MD 37), `data_eu6` (UA 27, BY 7, `RU_EU` 56 = phần châu Âu của Nga).
   `data_overseas`: Pháp hải ngoại theo đại dương — `FR_AM` 6 (mực châu Mỹ), `FR_AF` 3 (mực châu Phi), `FR_OC` 4
   (mực châu Đại Dương), đều alias về FR — và Greenland `GL` 6 (mực châu Mỹ).
+  Châu Mỹ / châu Phi / châu Đại Dương / vùng cực: `data_am1..am5` (Bắc Mỹ; Trung Mỹ; Caribe; Nam Mỹ nam/bắc), `data_af1..af6`
+  (Bắc Phi; Sudan & Sừng châu Phi; Tây Phi; Trung Phi; Đông Phi; Nam Phi), `data_oc`, `data_polar` (AQ theo điểm địa lý — không theo
+  yêu sách; `ARC` = Vùng Bắc Cực, mã riêng ngoài ISO; BV, HM, GS). REGION dùng mã TIỂU VÙNG (AMN/AMC/AMS, AFN/AFW/AFC/AFE/AFS)
+  để gallery nhóm; `REGION_INK` trong `build.py` quy về bảng mực châu lục. Ai Cập: `EG` (châu Phi) + `EG_SINAI` (Tây Á).
+  `iso_check.py` đối chiếu đủ 249 mã ISO (mã nằm trong nước khác — Åland, vùng hải ngoại Pháp — khai báo trong `INSIDE`).
+  Gallery: SVG trong `stamps.json` thay chuỗi font bằng `§F§`/`§M§` để giảm dung lượng (trang tự thay lại).
   Nước chữ Latin: tên hiển thị = tên BẢN ĐỊA có dấu (Bayern, Andalucía), cột bản gốc trống. Khối phụ của nước đã có
   dấu quốc gia dùng khoá riêng + `ISO_ALIAS` trong `build.py` (`RU_EU` → RU: file ở `svg/*/RU/`, manifest có `group`).
   Tên ghép 1 từ quá dài: chèn ngắt mềm U+00AD vào dữ liệu (`Zachodnio\u00adpomorskie`) → build xuống dòng có gạch nối. Mỗi module: `REGION` (mã khu vực hoặc dict theo nước), `COUNTRIES`,
   `COUNTRY_EN`, `BLOCKS`. Đông Nam Á: VN 63 (trước sáp nhập), TH 77, LA 18, KH 25, MM 15, MY 16, SG 5, ID 38, PH 83, BN 4, TL 14.
-- `icons.py` (82) + `icons_x1..x10` (112: Đông/Bắc/Trung/Nam/Tây Á, kim tự tháp, 49 icon châu Âu, 4 icon hải ngoại/Greenland — mô tả trong `new_icons.md`) = 194 biểu tượng line-art.
+- `icons.py` (82) + `icons_x1..x14` (160: châu Á, châu Âu, hải ngoại/Greenland, 48 icon châu Mỹ/Phi/Đại Dương/vùng cực — mô tả trong `new_icons.md`) = 242 biểu tượng line-art.
 - `build.py` — màu mực theo khu vực (`INKS`, `ink_for`), bố cục chữ tự động (đo độ rộng theo hệ chữ, tách 2 dòng
   ở dấu cách/gạch nối, lùi dạng dòng trên, co chữ), xuất `svg/<biến thể>/<mã quốc gia>/<slug>--<khuôn>.svg`
   (dấu quốc gia: slug `_country`), `manifest.json` (khu vực, khuôn đề xuất, địa danh, microcopy, đường dẫn 16 file)
