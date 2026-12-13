@@ -8,14 +8,14 @@ from icons import ICONS as BASE
 
 NEW = {l.split("|")[0].strip(): l.split("|")[2].strip() for l in open(__file__.rsplit("/", 1)[0] + "/new_icons.md") if "|" in l and not l.startswith("#")}
 ALLOWED = set(BASE) | set(NEW)
-LATIN_OK = {"TR", "UZ", "TM", "AZ"}  # chữ Latin — native để trống
+LATIN_OK = {"TR", "UZ", "TM", "AZ", "CX", "CC"}  # chữ Latin — native để trống
 
 
 def check_data(mod):
     m = importlib.import_module(mod)
     err = []
     regs = m.REGION.values() if isinstance(m.REGION, dict) else [m.REGION]
-    assert all(r in ("EA", "NA", "CA", "SA", "WA") for r in regs), "REGION sai"
+    assert all(r in ("SEA", "EA", "NA", "CA", "SA", "WA") for r in regs), "REGION sai"
     if isinstance(m.REGION, dict): assert set(m.REGION) == set(m.BLOCKS), "REGION dict phải phủ đúng các nước trong BLOCKS"
     for cc, c in m.COUNTRIES.items():
         for k in ("name", "en", "native", "icon", "lm_vi", "lm_en"):

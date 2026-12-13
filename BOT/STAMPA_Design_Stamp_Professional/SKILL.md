@@ -1,6 +1,6 @@
 ---
 name: STAMPA_Design_Stamp_Professional
-description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho 52 quốc gia & vùng lãnh thổ châu Á — Đông Nam Á, Đông Á, Bắc Á, Trung Á, Nam Á, Tây Á — 1.041 tỉnh/bang/vùng). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
+description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho 55 quốc gia & vùng lãnh thổ châu Á — Đông Nam Á, Đông Á, Bắc Á, Trung Á, Nam Á, Tây Á, kể cả Bán đảo Sinai, Đảo Christmas, Quần đảo Cocos — 1.047 tỉnh/bang/vùng). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
 ---
 
 # Stampa — Passport Stamp Designer
@@ -143,9 +143,9 @@ python3 scripts/build.py <thư_mục_đầu_ra>
   `data_ea` (CN 31, HK 4, MO 2, TW 22), `data_ea2` (JP 47, KR 17, KP 13, MN 22), `data_na_ca` (RU-châu Á 27,
   KZ 20, UZ 14, KG 9, TJ 5, TM 6), `data_sa` (IN 36, PK 7, BD 8, NP 7, BT 20, LK 9, MV 21, AF 34),
   `data_wa1` (TR 81, IR 31, IQ 19, GE 12, AM 11, AZ 14, CY 6), `data_wa2` (SA 13, AE 7, QA 8, BH 4, KW 6, OM 11,
-  YE 22, JO 12, IL 6, PS 16, LB 9, SY 14). Mỗi module: `REGION` (mã khu vực hoặc dict theo nước), `COUNTRIES`,
+  YE 22, JO 12, IL 6, PS 16, LB 9, SY 14), `data_extra` (EG — chỉ Bán đảo Sinai 2; CX 2 và CC 2, lãnh thổ Úc ở Ấn Độ Dương, xếp mực Đông Nam Á). Mỗi module: `REGION` (mã khu vực hoặc dict theo nước), `COUNTRIES`,
   `COUNTRY_EN`, `BLOCKS`. Đông Nam Á: VN 63 (trước sáp nhập), TH 77, LA 18, KH 25, MM 15, MY 16, SG 5, ID 38, PH 83, BN 4, TL 14.
-- `icons.py` (82) + `icons_x1..x4` (58: Đông/Bắc/Trung/Nam/Tây Á, mô tả trong `new_icons.md`) = 140 biểu tượng line-art.
+- `icons.py` (82) + `icons_x1..x5` (59: Đông/Bắc/Trung/Nam/Tây Á + kim tự tháp, mô tả trong `new_icons.md`) = 141 biểu tượng line-art.
 - `build.py` — màu mực theo khu vực (`INKS`, `ink_for`), bố cục chữ tự động (đo độ rộng theo hệ chữ, tách 2 dòng
   ở dấu cách/gạch nối, lùi dạng dòng trên, co chữ), xuất `svg/<biến thể>/<mã quốc gia>/<slug>--<khuôn>.svg`
   (dấu quốc gia: slug `_country`), `manifest.json` (khu vực, khuôn đề xuất, địa danh, microcopy, đường dẫn 16 file)

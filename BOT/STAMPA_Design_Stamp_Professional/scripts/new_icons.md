@@ -58,3 +58,4 @@ dragon_tree | Cây máu rồng Socotra (tán ô úp) | icons_x4
 cedar | Cây tuyết tùng Lebanon (tán tầng ngang) | icons_x4
 azadi_tower | Tháp Azadi Tehran (vòm cong chân rộng) | icons_x4
 windcatcher | Tháp đón gió (badgir) Yazd trên mái nhà gạch | icons_x4
+pyramids | Kim tự tháp Giza (2 kim tự tháp + mặt trời) | icons_x5

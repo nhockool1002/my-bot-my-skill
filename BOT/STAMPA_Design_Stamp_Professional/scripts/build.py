@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape as esc
 from data import DEST, COUNTRIES, COUNTRY_EN, REGION
 from icons import ICONS
 import importlib
-for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4"):
+for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5"):
     try: ICONS.update(importlib.import_module(_m).ICONS)
     except ImportError: pass
 
