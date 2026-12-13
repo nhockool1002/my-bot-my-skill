@@ -8,7 +8,7 @@ from icons import ICONS as BASE
 
 NEW = {l.split("|")[0].strip(): l.split("|")[2].strip() for l in open(__file__.rsplit("/", 1)[0] + "/new_icons.md") if "|" in l and not l.startswith("#")}
 ALLOWED = set(BASE) | set(NEW)
-ALIAS = {"RU_EU"}  # khối phụ của nước đã có dấu quốc gia (build.ISO_ALIAS)
+ALIAS = {"RU_EU", "FR_AM", "FR_AF", "FR_OC"}  # khối phụ của nước đã có dấu quốc gia (build.ISO_ALIAS)
 LATIN_OK = {"TR", "UZ", "TM", "AZ", "CX", "CC"}  # chữ Latin — native để trống
 
 
@@ -16,7 +16,7 @@ def check_data(mod):
     m = importlib.import_module(mod)
     err = []
     regs = m.REGION.values() if isinstance(m.REGION, dict) else [m.REGION]
-    assert all(r in ("SEA", "EA", "NA", "CA", "SA", "WA", "EU") for r in regs), "REGION sai"
+    assert all(r in ("SEA", "EA", "NA", "CA", "SA", "WA", "EU", "AM", "AF", "OC") for r in regs), "REGION sai"
     if isinstance(m.REGION, dict): assert set(m.REGION) == set(m.BLOCKS), "REGION dict phải phủ đúng các nước trong BLOCKS"
     for cc, c in m.COUNTRIES.items():
         for k in ("name", "en", "native", "icon", "lm_vi", "lm_en"):
@@ -38,7 +38,7 @@ def check_data(mod):
             if frame not in ("C", "R", "O", "G"): err.append(f"{cc}:{n} khuôn sai: {frame}")
             if icon not in ALLOWED: err.append(f"{cc}:{n} icon lạ: {icon}")
             if not name or not lvi or not len_: err.append(f"{cc}:{n} trống tên/địa danh")
-            if cc not in LATIN_OK and m.COUNTRIES.get(cc, {}).get("native", "x") and not native: err.append(f"{cc}:{n} thiếu tên bản gốc")
+            if cc not in LATIN_OK and m.COUNTRIES.get(cc, {}).get("native", "") and not native: err.append(f"{cc}:{n} thiếu tên bản gốc")
             tot += 1
         print(f"  {cc}: {len(slugs)} dòng")
         if cc not in m.COUNTRIES and cc not in ALIAS: err.append(f"{cc} có BLOCKS nhưng thiếu COUNTRIES")

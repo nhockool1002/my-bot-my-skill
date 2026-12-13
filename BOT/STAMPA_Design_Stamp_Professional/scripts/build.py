@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape as esc
 from data import DEST, COUNTRIES, COUNTRY_EN, REGION
 from icons import ICONS
 import importlib
-for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5", "icons_x6", "icons_x7", "icons_x8", "icons_x9"):
+for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4", "icons_x5", "icons_x6", "icons_x7", "icons_x8", "icons_x9", "icons_x10"):
     try: ICONS.update(importlib.import_module(_m).ICONS)
     except ImportError: pass
 
@@ -21,7 +21,10 @@ INKS = {
     "CA":  ("#1F6A75", "#276B78", "#7CC6D0"),   # Trung Á
     "SA":  ("#B55D2B", "#8F3E3B", "#EDA474"),   # Nam Á
     "WA":  ("#9C5B2D", "#A34832", "#E2AB7C"),   # Tây Á
-    "EU":  ("#2E5885", "#2E5885", "#8FB1DB"),   # Châu Âu (bảng màu chỉ có 1 màu → alt dùng lại)
+    "EU":  ("#2E5885", "#4A4E8C", "#8FB1DB"),   # Châu Âu (alt chàm — tương phản 6,6:1 trên nền giấy)
+    "AM":  ("#5E4B8A", "#A35C36", "#B3A6DD"),   # Châu Mỹ
+    "AF":  ("#8C6B23", "#5F6B2E", "#D9BC74"),   # Châu Phi
+    "OC":  ("#1D6B73", "#2D6E5A", "#7FC8CF"),   # Châu Đại Dương
 }
 VARIANTS = {  # tên: ghi chú
     "primary": "Mặc định — nền sáng, màu mực khu vực",
@@ -96,7 +99,7 @@ def fit_attr(width, limit):
 
 
 # Khoá nhóm phụ trong dữ liệu → mã ISO thật (VD phần châu Âu của Nga nằm ở khối "RU_EU", vẫn là RU)
-ISO_ALIAS = {"RU_EU": "RU"}
+ISO_ALIAS = {"RU_EU": "RU", "FR_AM": "FR", "FR_AF": "FR", "FR_OC": "FR"}
 
 
 def iso_of(cc):

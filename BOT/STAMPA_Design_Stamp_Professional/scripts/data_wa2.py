@@ -144,7 +144,7 @@ aqaba|Aqaba|العقبة|G|dunes|Sa mạc Wadi Rum|the Wadi Rum desert
 """,
 # Israel — 6 quận
 "IL": """
-jerusalem|Jerusalem|ירושלים|C|mountains|Vườn quốc gia Sataf trên đồi Judea|Sataf in the Judean Hills
+jerusalem|Jerusalem|ירושלים|G|fort|Tường thành Phố Cổ – Tháp David|the Old City walls and the Tower of David
 northern|Northern|הצפון|O|lake|Hồ Galilee|the Sea of Galilee
 haifa|Haifa|חיפה|C|ruins|Phế tích La Mã Caesarea|the Roman ruins of Caesarea
 central|Central|המרכז|C|minaret|Tháp Trắng Ramla|the White Tower of Ramla

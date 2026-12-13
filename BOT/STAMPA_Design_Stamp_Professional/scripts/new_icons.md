@@ -109,3 +109,8 @@ parliament | Toà nhà Quốc hội Budapest (Gothic phục hưng, vòm giữa, 
 stone_bridge | Cầu đá cổ có tháp cổng (Charles Bridge, Mostar) | icons_x9
 wooden_church | Nhà thờ gỗ Carpathia (tháp chóp rất cao, mái gỗ) | icons_x9
 sunflower | Cánh đồng hướng dương | icons_x9
+# ---- Hải ngoại của Pháp + Greenland ----
+iceberg | Tảng băng trôi trên mặt nước (Ilulissat, Greenland) | icons_x10
+whale_tail | Đuôi cá voi lưng gù nhô khỏi mặt nước | icons_x10
+penguin | Chim cánh cụt đứng trên băng (Kerguelen, Crozet) | icons_x10
+kanak_hut | Nhà mái nón Kanak (grande case) + cây thông Araucaria (Nouvelle-Calédonie) | icons_x10
