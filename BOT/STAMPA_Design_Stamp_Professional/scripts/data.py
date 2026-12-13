@@ -428,5 +428,19 @@ viqueque|Viqueque||C|river|Sông Viqueque|the Viqueque river
 oecusse|Oecusse||O|beach|Biển Oecusse|the Oecusse coast
 """
 
+REGION = {cc: "SEA" for cc in COUNTRY_EN}
 DEST = {"VN": rows(VN), "TH": rows(TH), "LA": rows(LA), "KH": rows(KH), "MM": rows(MM), "MY": rows(MY), "SG": rows(SG),
         "ID": rows(ID), "PH": rows(PH), "BN": rows(BN), "TL": rows(TL)}
+
+
+# ---- Khu vực châu Á khác (mỗi module: REGION, COUNTRIES, COUNTRY_EN, BLOCKS) ----
+import importlib as _il
+for _m in ("data_ea", "data_ea2", "data_na_ca", "data_sa", "data_wa1", "data_wa2"):
+    try:
+        _mod = _il.import_module(_m)
+    except ModuleNotFoundError: continue
+    except Exception as _e:  # module đang soạn dở → bỏ qua, build vẫn chạy
+        print("bỏ qua", _m, type(_e).__name__, _e); continue
+    COUNTRIES.update(_mod.COUNTRIES); COUNTRY_EN.update(_mod.COUNTRY_EN)
+    for _cc, _b in _mod.BLOCKS.items():
+        DEST[_cc] = rows(_b); REGION[_cc] = _mod.REGION[_cc] if isinstance(_mod.REGION, dict) else _mod.REGION

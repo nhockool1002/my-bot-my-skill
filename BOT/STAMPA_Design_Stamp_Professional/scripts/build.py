@@ -3,18 +3,41 @@ Chạy: python3 build.py [thư_mục_đầu_ra]   (mặc định: thư mục cha
 Ghi ra: <out>/svg/<biến thể>/<quốc gia>/<slug>--<khuôn>.svg, <out>/manifest.json, <out>/gallery/stamps.json
 """
 import json, math, os, sys, unicodedata
-from data import DEST, COUNTRIES, COUNTRY_EN
+from xml.sax.saxutils import escape as esc
+from data import DEST, COUNTRIES, COUNTRY_EN, REGION
 from icons import ICONS
+import importlib
+for _m in ("icons_x1", "icons_x2", "icons_x3", "icons_x4"):
+    try: ICONS.update(importlib.import_module(_m).ICONS)
+    except ImportError: pass
 
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATE = "13 DEC 2026"
-VARIANTS = {  # tên: (màu mực, màu nhấn, ghi chú)
-    "primary":   ("#1F4D36", "#D9553F", "Mặc định — nền sáng"),
-    "alt":       ("#2B6448", "#D9553F", "Màu phụ ĐNA — phân biệt 2 điểm gần nhau"),
-    "dark":      ("#7CC49A", "#D9553F", "Nền tối (dark mode) — mực mint-trail"),
-    "unvisited": ("#A3A8A4", "#A3A8A4", "Chưa đến — đơn sắc xám, chưa có ngày"),
+# Màu mực theo khu vực: (mặc định, màu phụ, nền tối)
+INKS = {
+    "SEA": ("#1F4D36", "#2B6448", "#7CC49A"),   # Đông Nam Á
+    "EA":  ("#9E3B3B", "#3E5B84", "#E8938B"),   # Đông Á
+    "NA":  ("#335870", "#4B5E73", "#93BAD6"),   # Bắc Á
+    "CA":  ("#1F6A75", "#276B78", "#7CC6D0"),   # Trung Á
+    "SA":  ("#B55D2B", "#8F3E3B", "#EDA474"),   # Nam Á
+    "WA":  ("#9C5B2D", "#A34832", "#E2AB7C"),   # Tây Á
 }
-FONT = "'Be Vietnam Pro', 'Noto Sans', 'Noto Sans Thai', 'Noto Sans Lao', 'Noto Sans Khmer', sans-serif"
+VARIANTS = {  # tên: ghi chú
+    "primary": "Mặc định — nền sáng, màu mực khu vực",
+    "alt": "Màu phụ khu vực — phân biệt 2 điểm gần nhau",
+    "dark": "Nền tối (dark mode) — mực sáng",
+    "unvisited": "Chưa đến — đơn sắc xám, chưa có ngày",
+}
+
+
+def ink_for(cc, v="primary"):
+    """(màu mực, màu nhấn) của quốc gia cc ở biến thể v."""
+    if v == "unvisited": return ("#A3A8A4", "#A3A8A4")
+    return (INKS[REGION[cc]][("primary", "alt", "dark").index(v)], "#D9553F")
+FONT = ("'Be Vietnam Pro', 'Noto Sans', 'Noto Sans Thai', 'Noto Sans Lao', 'Noto Sans Khmer', 'Noto Sans Myanmar', "
+        "'Noto Sans SC', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', 'Noto Sans Hebrew', "
+        "'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Sinhala', 'Noto Sans Thaana', 'Noto Serif Tibetan', "
+        "'Noto Sans Georgian', 'Noto Sans Armenian', sans-serif")
 MONO = "ui-monospace, 'SF Mono', Menlo, monospace"
 
 OCT_OUT = "163.9,120.6 120.6,163.9 59.4,163.9 16.1,120.6 16.1,59.4 59.4,16.1 120.6,16.1 163.9,59.4"
@@ -54,8 +77,12 @@ def est(text, size, spacing=0.0):
         if unicodedata.category(ch) in ("Mn", "Mc") or ch in "្ั": continue
         if ch == " ": w += 0.3 * size
         elif ch in "•·": w += 0.4 * size
-        elif "฀" <= ch <= "៿": w += 0.6 * size        # Thái / Lào / Khmer
-        elif ord(ch) > 0x2e80: w += 1.0 * size                  # CJK
+        elif "\u1000" <= ch <= "\u109f": w += 0.85 * size       # Myanmar (chữ rộng)
+        elif "\u0e00" <= ch <= "\u17ff": w += 0.6 * size        # Thái / Lào / Khmer / Myanmar
+        elif "\u0590" <= ch <= "\u07bf": w += 0.55 * size       # Hebrew / Arabic / Thaana
+        elif "\u0900" <= ch <= "\u0dff": w += 0.62 * size       # Ấn Độ, Bengal, Sinhala…
+        elif "\u0f00" <= ch <= "\u0fff": w += 0.6 * size        # Tây Tạng
+        elif ord(ch) > 0x2e80: w += 1.0 * size                  # CJK / Hangul
         elif ch.isdigit(): w += 0.62 * size
         elif ch in ".,'–-": w += 0.35 * size
         else: w += 0.7 * size
@@ -68,22 +95,24 @@ def fit_attr(width, limit):
 
 
 def top_line(cc, native, frame, y):
+    """Chọn dạng dài nhất còn vừa: bản gốc • QUỐC GIA • ISO → bản gốc • ISO → bản gốc → QUỐC GIA • ISO → ISO.
+    Cho phép ép chữ (textLength) tối đa ~25%; khuôn bát giác hẹp nên hay rơi xuống dạng ngắn."""
     lim = safe(frame, y, True)
-    if not native:
-        cands = [f"{COUNTRY_EN[cc]} • {cc}"]
-    else:
-        cands = [f"{native} • {COUNTRY_EN[cc]} • {cc}", f"{native} • {cc}"]
-    for t in cands:
+    cands = ([f"{native} • {COUNTRY_EN[cc]} • {cc}", f"{native} • {cc}", native] if native else []) + [f"{COUNTRY_EN[cc]} • {cc}", cc]
+    for n, t in enumerate(cands):
         w = est(t, 9.5, 1.4)
-        if w <= lim / 0.85 or t == cands[-1]:
+        if w <= lim / (0.85 if n == 0 else 0.75) or t == cands[-1]:
             return t, fit_attr(w, lim)
 
 
 def split_name(name):
-    words = name.split(" ")
+    """Tách 2 dòng cân nhất, ngắt ở dấu cách hoặc sau dấu gạch nối."""
+    import re
+    cuts = [m.end() for m in re.finditer(r" |-", name)]
     best = None
-    for i in range(1, len(words)):
-        a, b = " ".join(words[:i]), " ".join(words[i:])
+    for c in cuts:
+        a, b = name[:c].rstrip(), name[c:].lstrip()
+        if not a or not b: continue
         if b.startswith("– "): a, b = a + " –", b[2:]
         m = max(est(a, 14), est(b, 14))
         if best is None or m < best[0]: best = (m, a, b)
@@ -95,7 +124,7 @@ def name_lines(name, frame):
     y1 = LAYOUT1[frame][1][0]
     lim = safe(frame, y1, False)
     if w <= lim: return [(name, "")], LAYOUT1[frame]
-    if " " not in name: return [(name, fit_attr(w, lim))], LAYOUT1[frame]
+    if " " not in name and "-" not in name: return [(name, fit_attr(w, lim))], LAYOUT1[frame]
     lay = LAYOUT2[frame]
     lines = split_name(name)
     out = []
@@ -114,13 +143,13 @@ def stamp_svg(frame, icon, top_native, cc, name, ink, accent, date, gallery=Fals
     lm = "".join(f'<path d="{d}"/>' for d in paths)
     a = acc.replace("{A}", accent)
     if tf: a = f'<g{tf}>{a}</g>'
-    ntext = "".join(f'<text x="90" y="{y}" font-size="14" font-weight="800"{fit}>{t}</text>' for (t, fit), y in zip(names, nys))
+    ntext = "".join(f'<text x="90" y="{y}" font-size="14" font-weight="800"{fit}>{esc(t)}</text>' for (t, fit), y in zip(names, nys))
     o, i = FRAMES[frame]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">'
             f'<g fill="none" stroke="{ink}" stroke-linejoin="round">{o}{i}</g>'
             f'<g id="stamp-landmark" fill="none" stroke="{ink}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"{tf}>{lm}</g>{a}'
             f'<g text-anchor="middle" fill="{ink}" font-family="{FONT}">'
-            f'<text id="stamp-top" x="90" y="{ty}" font-size="9.5" font-weight="700" letter-spacing="1.4"{top_fit}>{top}</text>'
+            f'<text id="stamp-top" x="90" y="{ty}" font-size="9.5" font-weight="700" letter-spacing="1.4"{top_fit}>{esc(top)}</text>'
             f'<g id="stamp-name">{ntext}</g></g>'
             f'<text id="stamp-date" x="90" y="{dy}" text-anchor="middle" font-size="9.5" fill="{accent}" font-family="{MONO}">{date}</text></svg>')
 
@@ -139,6 +168,12 @@ def lc_first(s):
     return s[0].lower() + s[1:] if s[:1].isupper() and not s[:2].isupper() and s.split()[0] in ("Đồi", "Hồ", "Rừng", "Biển", "Đảo", "Núi", "Thác", "Cầu", "Chợ", "Vườn", "Đồng", "Nhà", "Gốm", "Hang", "Vịnh", "Hoa", "Sen", "Voi", "Cánh", "Đập", "Sông", "Hàng", "Quê", "Ruộng", "Cây", "Tháp", "Xứ", "Rặng", "Vải", "Nhãn", "Chè", "Lễ", "Làng", "Khu", "Cửa", "Thành", "Đền", "Chùa", "Cung", "Bán", "Quần", "Vách", "Dãy", "Cá", "Tượng", "Khởi", "Mũi", "Cột", "Đỉnh", "Cố", "Công", "Hải", "Thánh", "Hoàng", "Đá", "Tam", "Ao", "Phố", "Côn", "Ngọ", "Khuê", "Phong") else s
 
 
+def upper(cc, name):
+    """Viết HOA đúng chính tả: tiếng Thổ / Azerbaijan có i → İ, ı → I."""
+    if cc in ("TR", "AZ"): name = name.replace("i", "İ").replace("ı", "I")
+    return name.upper()
+
+
 FSLUG = {"C": "tron", "R": "chu-nhat", "O": "oval", "G": "bat-giac"}
 
 
@@ -147,7 +182,8 @@ def emit(cc, slug, frame_rec, icon, native, name):
     files, svgs = {}, {}
     for fr in "CROG":
         files[fr] = {}
-        for v, (ink, acc, _) in VARIANTS.items():
+        for v in VARIANTS:
+            ink, acc = ink_for(cc, v)
             date = "· · ·" if v == "unvisited" else DATE
             p = f"svg/{v}/{cc}/{slug}--{FSLUG[fr]}.svg"
             open(os.path.join(ROOT, p), "w").write(stamp_svg(fr, icon, native, cc, name, ink, acc, date))
@@ -166,16 +202,16 @@ def main():
     for cc, c in COUNTRIES.items():
         files, svgs = emit(cc, "_country", "C", c["icon"], c["native"], c["name"])
         nm = "Việt Nam" if cc == "VN" else c["en"]
-        item = dict(country=cc, slug=f"{cc.lower()}-country", name=c["en"].replace("the ", "").title() if cc == "PH" else c["en"], native=c["native"],
+        item = dict(country=cc, slug=f"{cc.lower()}-country", name=c["en"][4:] if c["en"].startswith("the ") else c["en"], native=c["native"], region=REGION[cc],
                     is_country=True, recommended="C", frame_reason="dấu quốc gia", icon=c["icon"], landmark_vi=c["lm_vi"], landmark_en=c["lm_en"],
                     microcopy_vi=f"Chào mừng đến {nm} — trang hộ chiếu mới của quốc gia này đã mở.",
                     microcopy_en=f"Welcome to {c['en']} — a brand-new country page in your passport.", files=files)
         manifest.append(item); gallery.append(dict({k: item[k] for k in item if k != "files"}, svgs=svgs))
     for cc, rows in DEST.items():
         for r in rows:
-            files, svgs = emit(cc, r["slug"], r["frame"], r["icon"], r["native"], r["name"].upper())
+            files, svgs = emit(cc, r["slug"], r["frame"], r["icon"], r["native"], upper(cc, r["name"]))
             k = i % 4; i += 1
-            item = dict(country=cc, slug=r["slug"], name=r["name"], native=r["native"], recommended=r["frame"],
+            item = dict(country=cc, region=REGION[cc], slug=r["slug"], name=r["name"], native=r["native"], recommended=r["frame"],
                         frame_reason=FRAME_WHY[r["frame"]], icon=r["icon"], landmark_vi=r["lm_vi"], landmark_en=r["lm_en"],
                         microcopy_vi=VI_T[k].format(n=r["name"], l=lc_first(r["lm_vi"])), microcopy_en=EN_T[k].format(n=r["name"], l=r["lm_en"]), files=files)
             manifest.append(item); gallery.append(dict({k2: item[k2] for k2 in item if k2 != "files"}, svgs=svgs))

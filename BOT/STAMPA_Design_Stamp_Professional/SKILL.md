@@ -1,6 +1,6 @@
 ---
 name: STAMPA_Design_Stamp_Professional
-description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho đủ 11 nước Đông Nam Á, 358 tỉnh thành). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
+description: Thiết kế con dấu hộ chiếu SVG nhất quán cho ứng dụng du lịch "Stampa — Your E-Passport Memories" (project cá nhân, KHÔNG phải uTest) — cho một địa danh lẻ hoặc cả bộ dấu hàng loạt cho mọi tỉnh thành của một hay nhiều quốc gia (đã có sẵn dữ liệu + script cho 52 quốc gia & vùng lãnh thổ châu Á — Đông Nam Á, Đông Á, Bắc Á, Trung Á, Nam Á, Tây Á — 1.041 tỉnh/bang/vùng). Mỗi điểm đến luôn có đủ 4 khuôn hải quan (tròn / chữ nhật bo góc / oval / bát giác, kèm khuôn đề xuất theo loại địa danh) × 4 biến thể màu (mặc định, màu phụ, nền tối, chưa đến); biểu tượng địa danh line-art, mực tối đa 2 màu theo khu vực, chữ 3 dòng (bản gốc + ISO, tên viết HOA, ngày đóng); trả SVG thuần viewBox 180x180 kèm tên biểu tượng và microcopy VI/EN. Dùng ngay khi người dùng nói "tạo stamp cho …", "vẽ con dấu …", "thiết kế dấu hộ chiếu …", "bộ stamp cho [quốc gia]", "làm dấu cho tất cả tỉnh …", "thêm quốc gia vào bộ dấu Stampa" — dù không nhắc tên skill.
 ---
 
 # Stampa — Passport Stamp Designer
@@ -66,13 +66,17 @@ Màu nhấn duy nhất: `#D9553F` (ink-red) — chỉ cho **1 điểm nhỏ** tr
 | --- | --- | --- | --- |
 | `primary` | màu khu vực #1 | `#D9553F` | Mặc định, nền sáng |
 | `alt` | màu khu vực #2 (khu vực chỉ có 1 màu → dùng lại #1) | `#D9553F` | Phân biệt 2 điểm gần nhau |
-| `dark` | `#7CC49A` (mint-trail) | `#D9553F` | Nền tối — app chạy dark-first, mực tối sẽ chìm |
+| `dark` | bản sáng của màu khu vực (bảng dưới) | `#D9553F` | Nền tối — app chạy dark-first, mực tối sẽ chìm |
 | `unvisited` | `#A3A8A4` | `#A3A8A4` | Chưa đến: đơn sắc xám, dòng ngày = `· · ·` |
+
+Mực nền tối theo khu vực (đã kiểm trên nền #121412): Đông Nam Á `#7CC49A` · Đông Á `#E8938B` ·
+Bắc Á `#93BAD6` · Trung Á `#7CC6D0` · Nam Á `#EDA474` · Tây Á `#E2AB7C`. Khu vực khác: làm sáng màu #1
+đến khi đọc rõ trên nền tối, giữ cùng sắc độ.
 
 ## 4. Chữ & bố cục
 
 Font: `'Be Vietnam Pro', 'Noto Sans', 'Noto Sans Thai', 'Noto Sans Lao', 'Noto Sans Khmer', sans-serif`
-cho 2 dòng trên/dưới (thêm `Noto Sans Myanmar` khi cần); `ui-monospace, 'SF Mono', Menlo, monospace`
+cho 2 dòng trên/dưới (thêm font Noto theo hệ chữ bản gốc: Thai, Lao, Khmer, Myanmar, SC/TC/JP/KR, Arabic, Hebrew, Devanagari, Bengali, Sinhala, Thaana, Tibetan, Georgian, Armenian — xem `FONT` trong `scripts/build.py`); `ui-monospace, 'SF Mono', Menlo, monospace`
 cho dòng ngày. Mọi chữ căn giữa (`text-anchor="middle"`, x=90).
 
 | Dòng | Cỡ / kiểu | Nội dung |
@@ -83,7 +87,12 @@ cho dòng ngày. Mọi chữ căn giữa (`text-anchor="middle"`, x=90).
 
 - Quốc gia dùng chữ Latin (Việt Nam, Malaysia, Indonesia, Philippines…) → bỏ đoạn bản gốc:
   `VIỆT NAM • VN`, `PHILIPPINES • PH`.
-- Dòng trên dài quá: thử bỏ tên quốc gia (`ชัยภูมิ • TH`), rồi mới co bằng `textLength`.
+- Dòng trên dài quá, lùi dần: `bản gốc • QUỐC GIA • ISO` → `bản gốc • ISO` → `bản gốc` → `QUỐC GIA • ISO` → `ISO`;
+  chọn dạng dài nhất mà co bằng `textLength` không quá ~25% (khuôn BÁT GIÁC hẹp ở đỉnh, hay rơi xuống dạng ngắn).
+  Rút gọn tên bản gốc kiểu hành chính dài (`Новосибирская область` → `Новосибирская обл.`).
+- Chữ phải xuôi chiều trái→phải ở cấp dòng; chữ Ả Rập / Hebrew / Thaana tự hiển thị phải→trái trong đoạn của nó — không cần xử lý thêm.
+- Viết HOA tên tiếng Thổ / Azerbaijan đúng chính tả: `i → İ`, `ı → I` trước khi `upper()` (KIRKLARELİ).
+- Luôn escape XML (`&` → `&amp;`) cho mọi chuỗi chữ — tên như "Taipa & Coloane" làm hỏng SVG nếu quên.
 - **Tên dài không vừa 1 dòng → tách 2 dòng** (tách cân theo từ, dấu "–" ở cuối dòng 1) và thu nhỏ
   biểu tượng (xem bảng). Tên 1 từ quá dài → giữ 1 dòng, co bằng `textLength`.
 - Toạ độ (y dòng trên / y tên / y ngày; tỉ lệ biểu tượng neo đỉnh):
@@ -129,15 +138,24 @@ cho dòng ngày. Mọi chữ căn giữa (`text-anchor="middle"`, x=90).
 python3 scripts/build.py <thư_mục_đầu_ra>
 ```
 
-- `data.py` — danh sách điểm đến: `slug|Tên|Chữ bản gốc|khuôn đề xuất (C/R/O/G)|icon|Địa danh VI|Địa danh EN`,
-  mỗi quốc gia một khối + `COUNTRIES` (dấu quốc gia) + `COUNTRY_EN`. Sẵn đủ 11 nước Đông Nam Á:
-  VN 63 (tỉnh trước sáp nhập), TH 77, LA 18, KH 25, MM 15, MY 16, SG 5, ID 38, PH 83, BN 4, TL 14.
-- `icons.py` — 82 biểu tượng line-art (danh sách path + 1 accent `{A}`).
-- `build.py` — bố cục chữ tự động (đo độ rộng, tách 2 dòng, co chữ), xuất
-  `svg/<biến thể>/<mã quốc gia>/<slug>--<khuôn>.svg` (dấu quốc gia: slug `_country`),
-  `manifest.json` (khuôn đề xuất, địa danh, microcopy, đường dẫn 16 file) và `gallery/stamps.json`
-  (SVG dùng `var(--ink)`, `var(--acc)`, `§DATE§` để trang gallery đổi màu/ngày).
-- Thêm quốc gia mới: thêm khối dữ liệu + `COUNTRY_EN` + `COUNTRIES`, vẽ icon còn thiếu, chạy lại,
-  render (`rsvg-convert -w 200`) và ghép ảnh (`magick montage`) để duyệt; màu theo khu vực §3
-  (hiện `VARIANTS` trong `build.py` đặt cho Đông Nam Á — đổi khi làm khu vực khác).
-- Tên chữ bản gốc (Thái, Lào, Khmer, Myanmar…) nên được người bản xứ soát trước khi phát hành.
+- `data.py` — danh sách điểm đến Đông Nam Á: `slug|Tên|Chữ bản gốc|khuôn đề xuất (C/R/O/G)|icon|Địa danh VI|Địa danh EN`,
+  mỗi quốc gia một khối + `COUNTRIES` (dấu quốc gia) + `COUNTRY_EN`; cuối file gộp các module khu vực khác:
+  `data_ea` (CN 31, HK 4, MO 2, TW 22), `data_ea2` (JP 47, KR 17, KP 13, MN 22), `data_na_ca` (RU-châu Á 27,
+  KZ 20, UZ 14, KG 9, TJ 5, TM 6), `data_sa` (IN 36, PK 7, BD 8, NP 7, BT 20, LK 9, MV 21, AF 34),
+  `data_wa1` (TR 81, IR 31, IQ 19, GE 12, AM 11, AZ 14, CY 6), `data_wa2` (SA 13, AE 7, QA 8, BH 4, KW 6, OM 11,
+  YE 22, JO 12, IL 6, PS 16, LB 9, SY 14). Mỗi module: `REGION` (mã khu vực hoặc dict theo nước), `COUNTRIES`,
+  `COUNTRY_EN`, `BLOCKS`. Đông Nam Á: VN 63 (trước sáp nhập), TH 77, LA 18, KH 25, MM 15, MY 16, SG 5, ID 38, PH 83, BN 4, TL 14.
+- `icons.py` (82) + `icons_x1..x4` (58: Đông/Bắc/Trung/Nam/Tây Á, mô tả trong `new_icons.md`) = 140 biểu tượng line-art.
+- `build.py` — màu mực theo khu vực (`INKS`, `ink_for`), bố cục chữ tự động (đo độ rộng theo hệ chữ, tách 2 dòng
+  ở dấu cách/gạch nối, lùi dạng dòng trên, co chữ), xuất `svg/<biến thể>/<mã quốc gia>/<slug>--<khuôn>.svg`
+  (dấu quốc gia: slug `_country`), `manifest.json` (khu vực, khuôn đề xuất, địa danh, microcopy, đường dẫn 16 file)
+  và `gallery/stamps.json` (SVG dùng `var(--ink)`, `var(--acc)`, `§DATE§`).
+- `check.py data <module>` / `check.py icons <module>` — kiểm số trường, slug, khuôn, icon hợp lệ, ≤12 path, toạ độ trong vùng vẽ.
+- `preview.py icons <tên…> -o out.png` / `preview.py country <ISO> -o out.png` — bảng ảnh xem trước để duyệt bằng mắt.
+- Thêm quốc gia / khu vực mới: viết module dữ liệu mới (thêm vào danh sách gộp cuối `data.py`), vẽ icon còn thiếu
+  thành module `icons_xN` (thêm vào danh sách gộp đầu `build.py`) + dòng trong `new_icons.md`, chạy `check.py`,
+  `build.py`, duyệt ảnh `preview.py`; kiểm chữ tràn khung trong TRÌNH DUYỆT (getBBox) vì librsvg bỏ qua `textLength`.
+  Việc lớn có thể chia agent song song: mỗi agent 1 module dữ liệu hoặc 1 nhóm icon.
+- Danh sách đơn vị: cấp 1 chính thức hiện hành của từng nước / ISO 3166-2, không bình luận chính trị;
+  địa danh chọn trung lập (du lịch, thiên nhiên, kiến trúc, khảo cổ), tránh tượng đài chính trị / quân sự.
+- Tên chữ bản gốc (Thái, Lào, Khmer, Myanmar, Dzongkha, Dhivehi, Gruzia, Armenia…) nên được người bản xứ soát trước khi phát hành.
