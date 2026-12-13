@@ -8,8 +8,13 @@ chèn biểu tượng vào `<g id="landmark">`. Độ rộng an toàn = độ r�
 | --- | --- | --- | --- | --- | --- | --- |
 | TRÒN | 46 | 108 | 128 | 116 | 146 | 84 |
 | CHỮ NHẬT | 46 | 136 | 128 | 136 | 144 | 136 |
-| OVAL | 48 | 96 | 124 | 112 | 138 | 76 |
+| OVAL | 57 | 86 | 118 | 110 | 133 | 78 |
 | BÁT GIÁC | 46 | 90 | 128 | 116 | 146 | 76 |
+
+Tên 2 dòng: TRÒN / CHỮ NHẬT / BÁT GIÁC dùng y 116 và 131, ngày 147 (tròn) hoặc 146, biểu tượng
+`transform="translate(90 54) scale(0.82) translate(-90 -54)"`. OVAL dùng y 109 và 123, ngày 134,
+biểu tượng `translate(90 60) scale(0.6) translate(-90 -54)`. OVAL 1 dòng: biểu tượng
+`translate(90 61) scale(0.74) translate(-90 -54)` vì dòng trên đã hạ xuống y=57.
 
 Ước lượng độ rộng: 9.5px bold + letter-spacing 1.4 ≈ 7.4 px/ký tự Latin (CJK ≈ 11 px/ký tự);
 14px ExtraBold ≈ 9.8 px/ký tự; 9.5px monospace ≈ 5.8 px/ký tự.
@@ -56,16 +61,16 @@ chèn biểu tượng vào `<g id="landmark">`. Độ rộng an toàn = độ r�
     <ellipse cx="90" cy="90" rx="80" ry="64" stroke-width="2.6"/>
     <ellipse cx="90" cy="90" rx="73" ry="57" stroke-width="1.2" stroke-dasharray="3 3"/>
   </g>
-  <g id="landmark" fill="none" stroke="INK" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="landmark" fill="none" stroke="INK" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(90 61) scale(0.74) translate(-90 -54)"></g>
   <g text-anchor="middle" fill="INK" font-family="'Be Vietnam Pro', 'Noto Sans', sans-serif">
-    <text x="90" y="48" font-size="9.5" font-weight="700" letter-spacing="1.4">VIỆT NAM • VN</text>
-    <text x="90" y="124" font-size="14" font-weight="800">TÊN ĐIỂM ĐẾN</text>
+    <text x="90" y="57" font-size="9.5" font-weight="700" letter-spacing="1.4">VIỆT NAM • VN</text>
+    <text x="90" y="118" font-size="14" font-weight="800">TÊN ĐIỂM ĐẾN</text>
   </g>
-  <text x="90" y="138" text-anchor="middle" font-size="9.5" fill="#D9553F" font-family="ui-monospace, 'SF Mono', Menlo, monospace">13 DEC 2026</text>
+  <text x="90" y="133" text-anchor="middle" font-size="9.5" fill="#D9553F" font-family="ui-monospace, 'SF Mono', Menlo, monospace">13 DEC 2026</text>
 </svg>
 ```
 
-Với OVAL, biểu tượng nên dẹt hơn (khuyến nghị y 58..104) vì đỉnh/đáy khung thấp hơn.
+Với OVAL, bọc biểu tượng trong `<g transform="translate(90 61) scale(0.74) translate(-90 -54)">`.
 
 ## BÁT GIÁC
 
