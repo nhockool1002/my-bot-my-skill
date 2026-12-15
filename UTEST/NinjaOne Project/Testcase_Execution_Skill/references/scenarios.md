@@ -30,6 +30,21 @@ Scheduled automation running "Software patch scan/apply" against a policy with s
 - Disabled + Scan/Apply → FAILURE "… not allowed".
 Expected text in the test says "Run Software patch …" but the real message has no "Run" — note it in the comment. Make sure *Apply immediately* is OFF and other schedules are None, otherwise a scan produces an extra update.
 
+## F. Agent restart during scan (PATCH-11308)
+1. Device overview with QA mode: `https://qa4.engineering-env.ninja/?mode=qa#/deviceDashboard/<id>/overview` — a **QA** button appears next to Notes/Related (QA Device Actions: Get logs, Resend all, **Restart agent**, Restart agent in DEBUG mode, …). The menu toggles shut easily: open it by JS `button[aria-label*="QA Device Actions"].click()` then click the item.
+2. Run ▶ → Patching → Software scan (or OS scan). Poll Activities until **Scan Started** (≈2 min after Start Requested on the Win VM).
+3. Immediately QA → Restart agent (screenshot the open menu first, red box on *Restart agent*; remove the cursor from the image).
+4. Log: old log `Restarting agent due to WAMP restart invocation` + `SoftwarePatchMgmtAgentWorker did not finish join`; new log `Got a request from a scan that was started before the agent went offline...` + job `FAILURE/COMPLETED` message `Agent went offline during software patch scan. Job stopped; start a new scan.` (`agent_act_3pp_scan_interrupted_2`).
+5. Activities ~2–3 min later: *Software Patching Scan Complete – Agent went offline during software patch scan…*. Test text says "…marking this job aborted. Please run a scan." → Pass with a one-line wording note.
+Fallback restart: CMD `net stop ninjarmmagent & sc start ninjarmmagent`, or services.msc → NinjaRMMAgent → Restart.
+
+## G. Condition "Patch Last Installed" (PATCH-11274)
+- Policy → Conditions → Add → *Patch Last Installed*: defaults OS / 30 days, days 1–120, optional *Ninja Update Engine only* (not for 3PP). Set patch type Software, reset interval 90 s; name updates on save.
+- 3PP needs ≥1 installed product in policy *Software* tab with Manual/Manual.
+- Disable Software patching → wait 2 min → no trigger. Enable + schedule scan +15 min, manual scan → condition triggers ≤3 min after scan; disable again → no trigger and scheduled scan doesn't run.
+- Failure part: approve a patch, make it fail with `references/fail_patch_methods.md` (Windows 3PP: `<patch_UID>.apply.fail` with `{"Errors":[{"code":"-19"}]}`), apply → condition triggers, patch in Failed list and stays Approved, device health status set, log shows FAILED.
+- Step about language (`${language}`): change Administration → Technicians → own profile → Display → Language, verify, **change back to English at clean-up**.
+
 ## Invalid-run checklist (redo if any is true)
 - Agent stopped before the log showed the new T.
 - Restarted ≤ 5 min after T.

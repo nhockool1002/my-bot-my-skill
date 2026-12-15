@@ -13,3 +13,7 @@
 11. **OS update -1001 NinjaWPM execution timeout** repeats on the VM — don't wait for it; simulate pending reboot (user-approved) and disclose it.
 12. **MFA secret pasted in chat** — refuse to generate codes, advise rotating the secret.
 13. Waiting: chrome `computer wait` max 10 s per action and long batches time out — use batches of ≤ 7 waits and check `date -u` between them.
+14. **QA mode restart works** (`?mode=qa` → QA → Restart agent) — closer to the test text than CMD; the QA menu closes when the mouse leaves, so open it via JS click and capture before clicking the item.
+15. **RDP key `shift+minus` typed `-` instead of `_`** — avoid underscores in typed commands; use wildcards (`ninjarmmagent*.log`).
+16. **Failing patches**: don't improvise (blocking installers, killing apps) — use the QA `.fail` mechanism / Linux `chattr +i` from `fail_patch_methods.md`, and always remove the files/locks afterwards.
+

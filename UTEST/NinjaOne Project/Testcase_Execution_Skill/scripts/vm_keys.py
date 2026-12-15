@@ -12,7 +12,7 @@ Dán nguyên mảng JSON vào computer_batch.actions (sau khi đã request_full_
 import json, sys
 
 MAP = {' ': 'space', ':': 'shift+semicolon', '\\': 'backslash', '*': 'shift+8', '.': 'period',
-       '"': "shift+'", '&': 'shift+7', '|': 'shift+\\', '/': '/', '-': 'minus', '_': 'shift+minus',
+       '"': "shift+'", '&': 'shift+7', '|': 'shift+\\', '/': '/', '-': 'minus',
        '>': 'shift+period', '<': 'shift+comma', ',': 'comma', ';': 'semicolon', "'": "'",
        '(': 'shift+9', ')': 'shift+0', '%': 'shift+5', '!': 'shift+1', '?': 'shift+slash'}
 
@@ -21,6 +21,8 @@ def keys(cmd):
     for c in cmd:
         if c == '=':
             sys.exit("Dấu '=' không gõ được qua RDP — đổi lệnh khác.")
+        if c in '_{}[]':
+            sys.exit(f"Ký tự {c!r} không gõ tin cậy qua RDP (shift+minus ra '-') — dùng wildcard * hoặc upload file qua NinjaOne File Browser.")
         if c.isupper():
             out.append({'action': 'key', 'text': 'shift+' + c.lower()})
         else:

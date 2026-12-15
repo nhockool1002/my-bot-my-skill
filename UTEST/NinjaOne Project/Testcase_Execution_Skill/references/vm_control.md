@@ -13,7 +13,7 @@ Click the taskbar Search (~(700,766)), press keys `c`,`m`,`d`, wait 2–3 s for 
 
 ## Typing
 - `type` does NOT work in the RDP canvas (arrives as "aaaa"). Send **one `key` per character** — generate with `scripts/vm_keys.py '<command>'`.
-- Mapping: space→`space`, `:`→`shift+semicolon`, `\`→`backslash`, `*`→`shift+8`, `.`→`period`, `"`→`shift+'`, `&`→`shift+7`, `|`→`shift+\`. `=` cannot be typed — avoid it.
+- Mapping: space→`space`, `:`→`shift+semicolon`, `\`→`backslash`, `*`→`shift+8`, `.`→`period`, `"`→`shift+'`, `&`→`shift+7`, `|`→`shift+\`. `=` cannot be typed, `_` comes out as `-` — avoid both (use `*` wildcards); for file content with braces/JSON upload the file via NinjaOne File Browser instead.
 - Always click inside the CMD window first. If a batch fails with "Claude's own window still has keyboard focus" or only the first char lands, take a screenshot, re-click the CMD, retry the rest. Lost keystrokes can land on the desktop and open random apps (WinRAR/Explorer windows) — close them at clean-up.
 - Prefix `cls` (separate Return) for clean evidence; suffix `& time /t` to stamp device time.
 

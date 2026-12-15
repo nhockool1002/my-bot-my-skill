@@ -23,7 +23,7 @@ Most rework on this project came from three things — read `references/lessons_
 - **Logs**: attach the raw `NinjaRMMAgent_*.log` (and WPM/Orbit/Patcher logs when relevant) **uncompressed**, plus a short `StepN_log_excerpt.txt` from `scripts/log_excerpt.py`. Never zip.
 - **Comments on uTest: English, short, factual** — what was set, what happened, with times. No essays (`references/comment_style.md`). Chat with the user: **Vietnamese**.
 - **Before starting**: delete unneeded **conditions** in the policy and make sure no leftover setting (Apply immediately, another schedule, ring) can create jobs that are not part of the test. Tell the user what you changed.
-- Only operate the target VM the user opened for you; use CMD only for what the test needs (stop/start agent, findstr logs, reg add for simulated reboot, shutdown /r). Keep a list of every change to clean up at the end.
+- Only operate the target VM the user opened for you; use CMD only for what the test needs (stop/start agent, findstr logs, reg add for simulated reboot, shutdown /r). Keep a list of every change to clean up at the end (policy schedules/conditions, device-level approvals, registry keys, `.fail` files, `chattr +i` locks, language setting).
 
 ## Inputs
 
@@ -53,7 +53,9 @@ Patterns that worked (details in `references/scenarios.md`):
 - **Missed run, makeup ON**: stop agent before T → wait → screenshot Activities after T (Offline, no job) → start agent at **T + >5 min** (`sc start ninjarmmagent & time /t`) → job Started/Complete in Activities; log `Missed schedule … more than five minutes` + `Make up missed schedule … Will attempt to run` + `Created Job`.
 - **Missed run, makeup OFF**: same, expect `Not making up missed schedule … will compute next time`, no job. Then a second schedule with the device on → runs on time.
 - **Reboot-required + missed**: approve a reboot-required patch (Rejected list → "Approve for this device") and run OS update; if it fails (`-1001 NinjaWPM execution timeout` is common) simulate with `reg add "hklm\software\microsoft\windows\currentversion\windowsupdate\auto update\rebootrequired" /f` (user allowed). Stop agent before T, `shutdown /r /t 5` at **T + ≥10 min**. Expect exactly one job after reboot, WPM only `SUBMIT.RebootFlagOnly`, no NinjaWPM scan.
-- **Automation permission / simultaneous jobs**: see `references/scenarios.md`.
+- **Agent restart during a scan** (PATCH-11308): start the scan, wait for *Scan Started*, restart via QA mode (`?mode=qa` → QA Device Actions → Restart agent). Expect the job closed as *"Agent went offline during … scan. Job stopped; start a new scan."*
+- **Failed patch / failed scan needed** (conditions, health status, Failed list): use the QA fail mechanism — `.fail` files (Windows/Mac/Linux) or `chattr +i` on Linux — exactly as in `references/fail_patch_methods.md`; remove them afterwards.
+- **Automation permission / simultaneous jobs / Patch Last Installed condition**: see `references/scenarios.md`.
 Restart within 5 min of T = normal on-time run, not a missed run → redo.
 
 ### Step 4 — Evidence
@@ -83,6 +85,7 @@ Read `/discussion` (Messages). Typical ask: "missing a screenshot for the actual
 - `references/expected_results_map.md` — test wording → evidence.
 - `references/utest_ui.md` — attach, pass/fail, comment modal, verify, IR.
 - `references/comment_style.md` — short English comment templates.
+- `references/fail_patch_methods.md` — QA-only ways to force scan/download/install failures (Windows 3PP/OS, macOS, Linux `.fail` files, Linux `chattr +i`).
 - `references/lessons_learned.md` — mistakes already made; read first.
 
 ## Scripts

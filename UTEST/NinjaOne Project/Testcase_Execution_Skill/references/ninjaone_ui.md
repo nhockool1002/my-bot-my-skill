@@ -31,6 +31,9 @@
 ## File download
 Hover the row, click "…" at the far right (x≈1475), click **Download** (first menu item, ~32px below). File lands in `~/Desktop` (duplicates get ` (1)`). The list can be stale: click the refresh icon (~(1452,306)) first; a stale size still downloads the current file. Poll `~/Desktop` with a short loop.
 
+## QA mode
+Append `?mode=qa` before the hash: `https://qa4.engineering-env.ninja/?mode=qa#/deviceDashboard/<id>/overview` → **QA** button (QA Device Actions): Get logs, Resend all, Restart agent, Restart agent in DEBUG mode, Disable DEBUG mode (Restart), Enable Payloads.
+
 ## Misc
 - "Update application?" modal after a deploy → "Update now" (reloads, lands on system dashboard).
 - Device status line: "Online", "Offline N minutes" (proves device off), "Needs attention".

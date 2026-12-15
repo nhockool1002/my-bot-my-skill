@@ -27,7 +27,7 @@ Most rework on this project came from three things — read `references/lessons_
 - **Logs**: attach the raw `NinjaRMMAgent_*.log` (and WPM/Orbit/Patcher logs when relevant) **uncompressed**, plus a short `StepN_log_excerpt.txt` from `scripts/log_excerpt.py`. Never zip.
 - **Comments on uTest: English, short, factual** — what was set, what happened, with times. No essays (`references/comment_style.md`). Chat with the user: **Vietnamese**.
 - **Before starting**: delete unneeded **conditions** in the policy and make sure no leftover setting (Apply immediately, another schedule, ring) can create jobs that are not part of the test. Tell the user what you changed.
-- Only operate the target VM the user opened for you; use CMD only for what the test needs (stop/start agent, findstr logs, reg add for simulated reboot, shutdown /r). Keep a list of every change to clean up at the end.
+- Only operate the target VM the user opened for you; use CMD only for what the test needs (stop/start agent, findstr logs, reg add for simulated reboot, shutdown /r). Keep a list of every change to clean up at the end (policy schedules/conditions, device-level approvals, registry keys, `.fail` files, `chattr +i` locks, language setting).
 
 ## Inputs
 
@@ -57,7 +57,9 @@ Patterns that worked (details in `references/scenarios.md`):
 - **Missed run, makeup ON**: stop agent before T → wait → screenshot Activities after T (Offline, no job) → start agent at **T + >5 min** (`sc start ninjarmmagent & time /t`) → job Started/Complete in Activities; log `Missed schedule … more than five minutes` + `Make up missed schedule … Will attempt to run` + `Created Job`.
 - **Missed run, makeup OFF**: same, expect `Not making up missed schedule … will compute next time`, no job. Then a second schedule with the device on → runs on time.
 - **Reboot-required + missed**: approve a reboot-required patch (Rejected list → "Approve for this device") and run OS update; if it fails (`-1001 NinjaWPM execution timeout` is common) simulate with `reg add "hklm\software\microsoft\windows\currentversion\windowsupdate\auto update\rebootrequired" /f` (user allowed). Stop agent before T, `shutdown /r /t 5` at **T + ≥10 min**. Expect exactly one job after reboot, WPM only `SUBMIT.RebootFlagOnly`, no NinjaWPM scan.
-- **Automation permission / simultaneous jobs**: see `references/scenarios.md`.
+- **Agent restart during a scan** (PATCH-11308): start the scan, wait for *Scan Started*, restart via QA mode (`?mode=qa` → QA Device Actions → Restart agent). Expect the job closed as *"Agent went offline during … scan. Job stopped; start a new scan."*
+- **Failed patch / failed scan needed** (conditions, health status, Failed list): use the QA fail mechanism — `.fail` files (Windows/Mac/Linux) or `chattr +i` on Linux — exactly as in `references/fail_patch_methods.md`; remove them afterwards.
+- **Automation permission / simultaneous jobs / Patch Last Installed condition**: see `references/scenarios.md`.
 Restart within 5 min of T = normal on-time run, not a missed run → redo.
 
 ### Step 4 — Evidence
@@ -87,6 +89,7 @@ Read `/discussion` (Messages). Typical ask: "missing a screenshot for the actual
 - `references/expected_results_map.md` — test wording → evidence.
 - `references/utest_ui.md` — attach, pass/fail, comment modal, verify, IR.
 - `references/comment_style.md` — short English comment templates.
+- `references/fail_patch_methods.md` — QA-only ways to force scan/download/install failures (Windows 3PP/OS, macOS, Linux `.fail` files, Linux `chattr +i`).
 - `references/lessons_learned.md` — mistakes already made; read first.
 
 ## Scripts
@@ -198,6 +201,83 @@ Mismatch with expected wording → one line: `Note: actual message is "Automatio
 | "BOTH jobs should execute successfully" (simultaneous) | One Activities screenshot with both Started/Complete pairs boxed + log COMPLETED/SUCCESS lines |
 | Any step with a triggered job | **Always** a screenshot of the actual triggered job in Activities (TTL rejects log-only proof) |
 
+### references/fail_patch_methods.md
+# Intentionally failing patches / scans (QA environments only)
+
+Source: internal doc "NinjaWPM (Includes 3PP) Functionality to enable QA to intentionally fail patches for testing purposes" (user-provided PDF `How_To_Fail_Patches_Scan.pdf`) + Linux `chattr` trick from TTL Djordje Vukmir (Slack, May 2026).
+Works **only in QA environments** (qa4.engineering-env.ninja qualifies). Applies to 3PP and OS patching on Windows, Mac, Linux.
+
+**Golden rules**
+- Keep **only one** `.fail` file in the folder at a time (e.g. never `scan.fail` + `apply.fail` together) — otherwise unexpected results.
+- The target patch must be **approved** (and for 3PP be an installer or an update of a product actually installed).
+- Note every file you create; **delete it at clean-up** (and `chattr -i` on Linux) — leftover fail files break later test cases.
+- Tell the user and the TTL comment that the failure was simulated with the QA fail mechanism.
+
+## Windows 3PP (OPSWAT, CATALOG, WINGET)
+- Folder: `C:\ProgramData\NinjaRMMAgent\NinjaWPM\.fail\` (note the leading dot; create with `mkdir .fail`).
+- Find `<patch_UID>` of the target product in `C:\ProgramData\NinjaRMMAgent\policy\policyagent.patches.WINDOWS.X86_64.json`.
+- File name: `<patch_UID>.apply.fail` — **only Install (apply) can be failed for Windows 3PP**.
+- Content for **OPSWAT / CATALOG** (must contain an error code):
+  ```json
+  { "Errors": [ { "code": "-19" } ] }
+  ```
+- Content for **WINGET**:
+  ```json
+  { "Errors": [ { "code": "101", "key": "QA_ERR_KEY", "message": "Test failure" } ] }
+  ```
+- NinjaWPM patches for Microsoft products follow the **Windows OS** procedure below.
+
+## Windows OS (NinjaWPM)
+Folder: `%PROGRAMDATA%\NinjaRMMAgent\NinjaWPM\.fail\`. File content = **only** a hex Windows Update error code (e.g. `0x80240001`), nothing else.
+
+| Goal | File name | Example code |
+|---|---|---|
+| Fail every scan | `scan.fail` | `0x80240001` |
+| Fail apply – download phase | `download.fail` | `0x8024402F` |
+| Fail apply – install phase | `install.fail` | `0x80242006` |
+| Fail one patch – download | `<patch_id>.download.fail` or `<KB>.download.fail` | `0x8024402F` |
+| Fail one patch – install | `<patch_id>.install.fail` or `<KB>.install.fail` | `0x80070BC9` |
+| Fail catalog download only (still downloads from Windows) | `<patch_id>.download.catalog.fail` | |
+| Fail cache-server download only | `<patch_id>.download.cache.fail` | |
+| Fail download everywhere (cache + catalog + Windows) | all three: `.download.cache.fail`, `.download.fail`, `.download.catalog.fail` | |
+| Fail rollback | `<patch_id>.rollback.fail` | `0x80240012` |
+| Fail patch history | `history.fail` | `0x80240003` |
+
+Activity shows e.g. "Patch management scan FAILED to complete. ERROR: Windows communication error ... [Windows error code: 0x80240001 ...]"; failed patch appears under OS Patches → Failed with the code.
+
+## macOS (OS + 3PP)
+- 3PP folder: `/Applications/NinjaRMMAgent/programdata/NinjaWPM/.fail`
+- OS folder: `/Applications/NinjaRMMAgent/programdata/patch/data/.fail`
+- Create missing dirs with `sudo mkdir -p ...`; folder is hidden in Finder (Shift+Cmd+.).
+- `patch_id` (3PP) in `NinjaRMMAgent/programdata/policy/ws.agent.patches.OSX.X86_64.json`.
+- File: `<patch_id>.apply.fail`, content:
+  ```json
+  { "Errors": [ { "code": "101", "key": "QA_ERR_KEY_NOT_USED", "message": "Qa Err Message 101" } ] }
+  ```
+
+## Linux OS
+### A. Fail file
+- Folder: `/opt/NinjaRMMAgent/programdata/NinjaWPM/.fail` (create NinjaWPM dir if missing; some builds use `/opt/NinjaRMMAgent/programdata/patch/data/.fail` — check which one exists).
+- File `<patch_id>.apply.fail`, content:
+  ```json
+  { "Errors": [ { "code": "101", "key": "NOT_USED_IN_MAC", "message": "Qa Err Message 101" } ] }
+  ```
+### B. Lock the binary with `chattr` (TTL-recommended, works on Ubuntu/RHEL)
+Example Ubuntu patch `xxd 2:9.1.0016-1ubuntu7.12` (Pending list):
+```bash
+which xxd                                   # 1. locate the file -> /usr/bin/xxd
+sudo chattr +i /usr/bin/xxd                 # 2. lock main binary (immutable)
+sudo chattr +i /lib/x86_64-linux-gnu/libc.so.6   # 3. (optional) lock an important linked lib (see `ldd /usr/bin/xxd`)
+lsattr /usr/bin/xxd /lib/x86_64-linux-gnu/libc.so.6   # 4. verify: an 'i' must appear
+```
+RHEL example: `dnf repoquery --list "libX11-xcb 1.7.0-9.el9"` → `sudo chattr +i /usr/lib64/libX11-xcb.so.1.0.0` → `ls -l` to check.
+Then approve + apply the patch → it fails. **After testing:** `sudo chattr -i <each file>` and re-check with `lsattr` (no 'i'). Locking libc can break other packages — unlock immediately after the evidence is captured.
+
+## Creating the file on the Windows VM
+- Easiest: write the file locally on the Mac, then upload it with NinjaOne File Browser (`+ Add` → upload) into `C:\ProgramData\NinjaRMMAgent\NinjaWPM\.fail\` (create the folder first with `+ Add` → folder, or CMD `mkdir c:\programdata\ninjarmmagent\ninjawpm\.fail`).
+- Or CMD (one char per key via `scripts/vm_keys.py`): `echo 0x80240001> c:\programdata\ninjarmmagent\ninjawpm\.fail\scan.fail` (no space before `>`; content must be the code only). JSON content needs braces — prefer the upload route.
+- Clean-up: `del c:\programdata\ninjarmmagent\ninjawpm\.fail\*.fail` and verify the folder is empty.
+
 ### references/lessons_learned.md
 # Lessons learned (real incidents, cycle #568651, Dec 2026)
 
@@ -214,6 +294,9 @@ Mismatch with expected wording → one line: `Note: actual message is "Automatio
 11. **OS update -1001 NinjaWPM execution timeout** repeats on the VM — don't wait for it; simulate pending reboot (user-approved) and disclose it.
 12. **MFA secret pasted in chat** — refuse to generate codes, advise rotating the secret.
 13. Waiting: chrome `computer wait` max 10 s per action and long batches time out — use batches of ≤ 7 waits and check `date -u` between them.
+14. **QA mode restart works** (`?mode=qa` → QA → Restart agent) — closer to the test text than CMD; the QA menu closes when the mouse leaves, so open it via JS click and capture before clicking the item.
+15. **RDP key `shift+minus` typed `-` instead of `_`** — avoid underscores in typed commands; use wildcards (`ninjarmmagent*.log`).
+16. **Failing patches**: don't improvise (blocking installers, killing apps) — use the QA `.fail` mechanism / Linux `chattr +i` from `fail_patch_methods.md`, and always remove the files/locks afterwards.
 
 ### references/ninjaone_ui.md
 # NinjaOne UI cheat-sheet (qa4.engineering-env.ninja)
@@ -248,6 +331,9 @@ Mismatch with expected wording → one line: `Note: actual message is "Automatio
 
 ## File download
 Hover the row, click "…" at the far right (x≈1475), click **Download** (first menu item, ~32px below). File lands in `~/Desktop` (duplicates get ` (1)`). The list can be stale: click the refresh icon (~(1452,306)) first; a stale size still downloads the current file. Poll `~/Desktop` with a short loop.
+
+## QA mode
+Append `?mode=qa` before the hash: `https://qa4.engineering-env.ninja/?mode=qa#/deviceDashboard/<id>/overview` → **QA** button (QA Device Actions): Get logs, Resend all, Restart agent, Restart agent in DEBUG mode, Disable DEBUG mode (Restart), Enable Payloads.
 
 ## Misc
 - "Update application?" modal after a deploy → "Update now" (reloads, lands on system dashboard).
@@ -286,6 +372,21 @@ Scheduled automation running "Software patch scan/apply" against a policy with s
 - Enabled + Apply → `Automation started software patch update`.
 - Disabled + Scan/Apply → FAILURE "… not allowed".
 Expected text in the test says "Run Software patch …" but the real message has no "Run" — note it in the comment. Make sure *Apply immediately* is OFF and other schedules are None, otherwise a scan produces an extra update.
+
+## F. Agent restart during scan (PATCH-11308)
+1. Device overview with QA mode: `https://qa4.engineering-env.ninja/?mode=qa#/deviceDashboard/<id>/overview` — a **QA** button appears next to Notes/Related (QA Device Actions: Get logs, Resend all, **Restart agent**, Restart agent in DEBUG mode, …). The menu toggles shut easily: open it by JS `button[aria-label*="QA Device Actions"].click()` then click the item.
+2. Run ▶ → Patching → Software scan (or OS scan). Poll Activities until **Scan Started** (≈2 min after Start Requested on the Win VM).
+3. Immediately QA → Restart agent (screenshot the open menu first, red box on *Restart agent*; remove the cursor from the image).
+4. Log: old log `Restarting agent due to WAMP restart invocation` + `SoftwarePatchMgmtAgentWorker did not finish join`; new log `Got a request from a scan that was started before the agent went offline...` + job `FAILURE/COMPLETED` message `Agent went offline during software patch scan. Job stopped; start a new scan.` (`agent_act_3pp_scan_interrupted_2`).
+5. Activities ~2–3 min later: *Software Patching Scan Complete – Agent went offline during software patch scan…*. Test text says "…marking this job aborted. Please run a scan." → Pass with a one-line wording note.
+Fallback restart: CMD `net stop ninjarmmagent & sc start ninjarmmagent`, or services.msc → NinjaRMMAgent → Restart.
+
+## G. Condition "Patch Last Installed" (PATCH-11274)
+- Policy → Conditions → Add → *Patch Last Installed*: defaults OS / 30 days, days 1–120, optional *Ninja Update Engine only* (not for 3PP). Set patch type Software, reset interval 90 s; name updates on save.
+- 3PP needs ≥1 installed product in policy *Software* tab with Manual/Manual.
+- Disable Software patching → wait 2 min → no trigger. Enable + schedule scan +15 min, manual scan → condition triggers ≤3 min after scan; disable again → no trigger and scheduled scan doesn't run.
+- Failure part: approve a patch, make it fail with `references/fail_patch_methods.md` (Windows 3PP: `<patch_UID>.apply.fail` with `{"Errors":[{"code":"-19"}]}`), apply → condition triggers, patch in Failed list and stays Approved, device health status set, log shows FAILED.
+- Step about language (`${language}`): change Administration → Technicians → own profile → Display → Language, verify, **change back to English at clean-up**.
 
 ## Invalid-run checklist (redo if any is true)
 - Agent stopped before the log showed the new T.
@@ -375,7 +476,7 @@ Click the taskbar Search (~(700,766)), press keys `c`,`m`,`d`, wait 2–3 s for 
 
 ## Typing
 - `type` does NOT work in the RDP canvas (arrives as "aaaa"). Send **one `key` per character** — generate with `scripts/vm_keys.py '<command>'`.
-- Mapping: space→`space`, `:`→`shift+semicolon`, `\`→`backslash`, `*`→`shift+8`, `.`→`period`, `"`→`shift+'`, `&`→`shift+7`, `|`→`shift+\`. `=` cannot be typed — avoid it.
+- Mapping: space→`space`, `:`→`shift+semicolon`, `\`→`backslash`, `*`→`shift+8`, `.`→`period`, `"`→`shift+'`, `&`→`shift+7`, `|`→`shift+\`. `=` cannot be typed, `_` comes out as `-` — avoid both (use `*` wildcards); for file content with braces/JSON upload the file via NinjaOne File Browser instead.
 - Always click inside the CMD window first. If a batch fails with "Claude's own window still has keyboard focus" or only the first char lands, take a screenshot, re-click the CMD, retry the rest. Lost keystrokes can land on the desktop and open random apps (WinRAR/Explorer windows) — close them at clean-up.
 - Prefix `cls` (separate Return) for clean evidence; suffix `& time /t` to stamp device time.
 
@@ -568,7 +669,7 @@ Dán nguyên mảng JSON vào computer_batch.actions (sau khi đã request_full_
 import json, sys
 
 MAP = {' ': 'space', ':': 'shift+semicolon', '\\': 'backslash', '*': 'shift+8', '.': 'period',
-       '"': "shift+'", '&': 'shift+7', '|': 'shift+\\', '/': '/', '-': 'minus', '_': 'shift+minus',
+       '"': "shift+'", '&': 'shift+7', '|': 'shift+\\', '/': '/', '-': 'minus',
        '>': 'shift+period', '<': 'shift+comma', ',': 'comma', ';': 'semicolon', "'": "'",
        '(': 'shift+9', ')': 'shift+0', '%': 'shift+5', '!': 'shift+1', '?': 'shift+slash'}
 
@@ -577,6 +678,8 @@ def keys(cmd):
     for c in cmd:
         if c == '=':
             sys.exit("Dấu '=' không gõ được qua RDP — đổi lệnh khác.")
+        if c in '_{}[]':
+            sys.exit(f"Ký tự {c!r} không gõ tin cậy qua RDP (shift+minus ra '-') — dùng wildcard * hoặc upload file qua NinjaOne File Browser.")
         if c.isupper():
             out.append({'action': 'key', 'text': 'shift+' + c.lower()})
         else:
