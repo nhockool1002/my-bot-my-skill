@@ -17,3 +17,9 @@
 15. **RDP key `shift+minus` typed `-` instead of `_`** — avoid underscores in typed commands; use wildcards (`ninjarmmagent*.log`).
 16. **Failing patches**: don't improvise (blocking installers, killing apps) — use the QA `.fail` mechanism / Linux `chattr +i` from `fail_patch_methods.md`, and always remove the files/locks afterwards.
 
+
+## 17. Address-bar strip when the user's own tab is in front
+The strip must come from the Chrome window (window_id 510) while a **Claude tab is the active tab**. If the user switched to their own tab, do not use the built-in browser (separate profile, not signed in to qa4): instead `navigate` the Claude tab that is currently active in that window (e.g. the uTest tab) to the NinjaOne URL, take the extension screenshot + `app_screenshot` (scale 1), then navigate it back to uTest.
+
+## 18. Patch Last Installed (3PP) setup
+Step 3 needs software that is **actually installed** on the VM (check device Software inventory first). Adding a catalog product that is not installed (e.g. PuTTY) makes the run challengeable. WinZip 26 on the Windows VM gives a WinGet patch (29.0.16416). Device-level "Approve for this device" submenu only works via keyboard (click Approve → ArrowRight → Enter). File Browser cannot create folders starting with "." → `mkdir ...\NinjaWPM\.fail` in VM CMD, then upload the `.apply.fail` via File Browser "Add → Upload files" (hidden file input in the dialog).
