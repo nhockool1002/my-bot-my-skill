@@ -188,9 +188,10 @@ Then do the score-quality half (`references/scoring_framework.md` §2, §4, §5)
   *peer reviewer off* (their score is the one ≥2 from the rubric: goes in the
   fix-request), *original tester off* (the peer reviewer is right: nothing
   for the reviewer to fix, note it for the TE), or *genuine judgment call*
-  (both defensible). All three kinds go in the TE summary with your
-  recommended score, because the TE owns the final-judgment overwrite
-  (checklist Step 4). Never tell a reviewer to change a score merely to
+  (both defensible). All three kinds go in your findings' Variance list
+  with your recommended score, because the TE owns the final-judgment
+  overwrite (checklist Step 4); the TE message itself only says how many
+  there are. Never tell a reviewer to change a score merely to
   *match* the original tester — agreement is not the goal, the rubric is.
 - **Differences of ±1**: leave them alone, don't mention them as defects.
 - **A random sample of the reviewer's all-Exceptional rows** (at least 4–5
@@ -242,5 +243,5 @@ Write your reply as:
 
 Keep the messages consistent with the findings — every point in the
 tester-facing message should trace to something you actually cited in the
-findings, and the TE Lead message is a compressed version of the same thing,
+findings, and the TE Lead message is a 3–5 sentence compression of the same thing,
 not a fresh analysis.

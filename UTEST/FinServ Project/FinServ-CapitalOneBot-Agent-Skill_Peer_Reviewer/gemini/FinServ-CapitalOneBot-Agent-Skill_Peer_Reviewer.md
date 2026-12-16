@@ -192,9 +192,10 @@ Then do the score-quality half (`references/scoring_framework.md` §2, §4, §5)
   *peer reviewer off* (their score is the one ≥2 from the rubric: goes in the
   fix-request), *original tester off* (the peer reviewer is right: nothing
   for the reviewer to fix, note it for the TE), or *genuine judgment call*
-  (both defensible). All three kinds go in the TE summary with your
-  recommended score, because the TE owns the final-judgment overwrite
-  (checklist Step 4). Never tell a reviewer to change a score merely to
+  (both defensible). All three kinds go in your findings' Variance list
+  with your recommended score, because the TE owns the final-judgment
+  overwrite (checklist Step 4); the TE message itself only says how many
+  there are. Never tell a reviewer to change a score merely to
   *match* the original tester — agreement is not the goal, the rubric is.
 - **Differences of ±1**: leave them alone, don't mention them as defects.
 - **A random sample of the reviewer's all-Exceptional rows** (at least 4–5
@@ -246,7 +247,7 @@ Write your reply as:
 
 Keep the messages consistent with the findings — every point in the
 tester-facing message should trace to something you actually cited in the
-findings, and the TE Lead message is a compressed version of the same thing,
+findings, and the TE Lead message is a 3–5 sentence compression of the same thing,
 not a fresh analysis.
 
 ---
@@ -455,28 +456,30 @@ perfectly).
 
 ## Message 2 — to the TE Lead (summary)
 
-Always a compressed summary of Message 1, never a fresh analysis. Structure:
+**Keep it short: one paragraph of 3–5 sentences, no lists.** The TE needs the
+verdict and the main reason at a glance; the row-by-row detail already lives
+in your conclusion and in Message 1, so don't repeat it here. No greeting, no
+sign-off. In order:
 
-- First line: `Peer Review – <reviewer tester name/ID> (reviewing Tester
-  <N>'s sheet).` then one sentence giving the reason (or, for an approvable
-  case, that it's being approved).
-- One short paragraph per defect cluster, each naming at least one row ID.
-- **Variance for the TE** — one compact line per pillar where the reviewer
-  and the original tester differ by 2+ points: `R2-ID5 Relevance: original 5
-  / peer 2 → recommend 2 (rubric: "glaring information gap…"); original
-  tester is the one off`. These are the rows the TE settles in the
-  checklist's Step 4 final-judgment pass; include them even when the verdict
-  is Đạt. If there are none, say "no variance of 2+ points" in one clause.
-- If the peer review had real strengths even in a Không đạt case, say so in
-  one sentence.
-- Last line: what action was already taken, or that it can be approved.
+1. `Peer Review – <reviewer name/ID> (reviewing Tester <N>'s sheet).` + the verdict (Đạt / Không đạt).
+2. The one or two main reasons, each with one or two example row IDs — pick
+   the most serious; fold the rest into a single clause ("also: …") or leave
+   them out.
+3. One clause on what was fine (valid screenshots, complete UX answers, real
+   differentiation), if anything.
+4. Variance in one clause: "no variance of 2+ points", or how many cells differ by 2+ from the original tester and which side is mostly off — the per-cell list stays in your findings.
+5. The action: the IR message is drafted / the case can be approved.
+
+Do **not** put per-row recommended scores, rubric quotes or the full defect
+list in this message — those go in the conclusion's findings, where the TE
+can read them if they ask.
 
 ```markdown
 ## Tin nhắn 2 — Gửi TE Lead (summary)
 
 | Tiếng Việt | English |
 |---|---|
-| <full Vietnamese summary text> | <full English summary text> |
+| <3–5 câu> | <3–5 sentences> |
 ```
 
 ## Worked example (defect case, trimmed — Tester 10's peer review, sibling Citi cycle #566836)

@@ -70,28 +70,30 @@ perfectly).
 
 ## Message 2 — to the TE Lead (summary)
 
-Always a compressed summary of Message 1, never a fresh analysis. Structure:
+**Keep it short: one paragraph of 3–5 sentences, no lists.** The TE needs the
+verdict and the main reason at a glance; the row-by-row detail already lives
+in your conclusion and in Message 1, so don't repeat it here. No greeting, no
+sign-off. In order:
 
-- First line: `Peer Review – <reviewer tester name/ID> (reviewing Tester
-  <N>'s sheet).` then one sentence giving the reason (or, for an approvable
-  case, that it's being approved).
-- One short paragraph per defect cluster, each naming at least one row ID.
-- **Variance for the TE** — one compact line per pillar where the reviewer
-  and the original tester differ by 2+ points: `R2-ID5 Relevance: original 5
-  / peer 2 → recommend 2 (rubric: "glaring information gap…"); original
-  tester is the one off`. These are the rows the TE settles in the
-  checklist's Step 4 final-judgment pass; include them even when the verdict
-  is Đạt. If there are none, say "no variance of 2+ points" in one clause.
-- If the peer review had real strengths even in a Không đạt case, say so in
-  one sentence.
-- Last line: what action was already taken, or that it can be approved.
+1. `Peer Review – <reviewer name/ID> (reviewing Tester <N>'s sheet).` + the verdict (Đạt / Không đạt).
+2. The one or two main reasons, each with one or two example row IDs — pick
+   the most serious; fold the rest into a single clause ("also: …") or leave
+   them out.
+3. One clause on what was fine (valid screenshots, complete UX answers, real
+   differentiation), if anything.
+4. Variance in one clause: "no variance of 2+ points", or how many cells differ by 2+ from the original tester and which side is mostly off — the per-cell list stays in your findings.
+5. The action: the IR message is drafted / the case can be approved.
+
+Do **not** put per-row recommended scores, rubric quotes or the full defect
+list in this message — those go in the conclusion's findings, where the TE
+can read them if they ask.
 
 ```markdown
 ## Tin nhắn 2 — Gửi TE Lead (summary)
 
 | Tiếng Việt | English |
 |---|---|
-| <full Vietnamese summary text> | <full English summary text> |
+| <3–5 câu> | <3–5 sentences> |
 ```
 
 ## Worked example (defect case, trimmed — Tester 10's peer review, sibling Citi cycle #566836)

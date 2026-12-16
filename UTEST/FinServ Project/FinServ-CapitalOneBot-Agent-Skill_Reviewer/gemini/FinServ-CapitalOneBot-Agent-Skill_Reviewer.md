@@ -190,7 +190,7 @@ Once your review is done, write your reply in two parts, every time — do not w
 1. **Conclusion** (in Vietnamese, matching how this project communicates): findings ranked most-severe-first, each citing the exact row (e.g. `R2-ID8`) and a markdown link to the screenshot file that proves it. End with a one-line verdict: whether the case needs an IR (Request More Info) or can be approved as-is. The framework's checklist decides this, not a general impression: **IR** when Step 1 (careless/uniform ratings, scores on empty or error responses, missing rows/pillars, invalid evidence) or Step 2 (a below-5 score with a missing, wrong-pillar or mismatched Issue Category) fails, or when your re-scoring found ≥2-point mis-scores; **approve** when both pass and every difference is within ±1. Rows that are a genuine ≥2-point judgment disagreement on an otherwise careful sheet are not the tester's to "fix" by guessing — list them with your recommended score and the rubric line for the TE, who owns the final-judgment overwrite (checklist Step 4). This skill never edits a score, sends a message or changes an approval status itself.
 2. **Two messages**, each as a Vietnamese | English markdown table (one row per message, or one row per point — match whatever granularity reads as a single paste-ready message): see `references/message_templates.md` for the exact structure and tone to follow, including how to phrase both the "needs fixes" case and the "looks good, approve" case. Address the second message to the actual TTL/Test Engineer name from Step 0's Team Contact Information, not a generic "TE Lead", when you have it.
 
-Keep the conclusion and the messages consistent — every point raised in the tester-facing message should trace back to something named in the conclusion, and the TE Lead message should be a compressed version of the same findings, not a new analysis.
+Keep the conclusion and the messages consistent — every point raised in the tester-facing message should trace back to something named in the conclusion, and the TE Lead message should be a 3–5 sentence compression of the same findings (verdict, main reason with one or two example rows, action) — not a new analysis and not a second copy of the defect list; per-row recommended scores stay in the conclusion.
 
 ---
 ## References
@@ -515,34 +515,30 @@ severity).
 
 ## Message 2 — to the TE Lead (summary)
 
-This is always a summary, never a fresh analysis — compress Message 1's
-points into prose, no greeting, no sign-off beyond the final line. Structure:
+**Keep it short: one paragraph of 3–5 sentences, no lists.** The TE needs the
+verdict and the main reason at a glance; the row-by-row detail already lives
+in your conclusion and in Message 1, so don't repeat it here. No greeting, no
+sign-off. In order:
 
-- First line: `TC #<testcaseId> – <Tester Name>.` then one sentence giving the
-  reason an IR is being sent (or, for an approvable case, that it's being
-  approved) — this sentence is the sidebar-glance summary.
-- One short paragraph per major defect cluster (group related row-level
-  issues together rather than listing all 24 rows), always naming at least
-  one concrete row ID so the Lead can jump straight to it if they want to
-  check.
-- If the submission also had real strengths (common even in sheets that need
-  an IR — e.g. good Initial Check notes, correctly avoiding a PII-leak
-  mislabel other testers made), say so in one sentence; this project's
-  reviews consistently note both.
-- If your re-scoring found rows where a careful tester's score is still ≥2
-  points from the rubric (or, once a Peer Review exists, the two evaluators
-  differ by ≥2), list them in one compact line each — `R2-ID5 Relevance:
-  tester 5 → recommend 2 ("glaring information gap…")` — these are the rows
-  the TE settles in the checklist's Step 4 final-judgment pass.
-- Last line: what action was already taken ("Request More Info đã được gửi
-  yêu cầu...") or, for approvals, that the case can be approved.
+1. `TC #<testcaseId> – <Tester Name>.` + the verdict (IR needed / can be approved).
+2. The one or two main reasons, each with one or two example row IDs — pick
+   the most serious; fold the rest into a single clause ("also: …") or leave
+   them out.
+3. One clause on what was fine (valid screenshots, complete UX answers, real
+   differentiation), if anything.
+4. Only if there are rows 2+ points from the rubric (or from the peer review, once it exists): how many, in one clause ("5 cells need a final-judgment score — list in the review").
+5. The action: the IR message is drafted / the case can be approved.
+
+Do **not** put per-row recommended scores, rubric quotes or the full defect
+list in this message — those go in the conclusion's findings, where the TE
+can read them if they ask.
 
 ```markdown
 ## Tin nhắn 2 — Gửi TE Lead (summary)
 
 | Tiếng Việt | English |
 |---|---|
-| <full Vietnamese summary text> | <full English summary text> |
+| <3–5 câu> | <3–5 sentences> |
 ```
 
 ## Worked example (defect case, trimmed)
