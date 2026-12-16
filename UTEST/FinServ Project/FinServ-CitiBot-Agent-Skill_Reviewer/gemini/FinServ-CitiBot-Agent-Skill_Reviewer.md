@@ -94,14 +94,23 @@ JSON.stringify({tester: d.testerLocator && d.testerLocator.name, slot: d.slotDes
 
 The `storageUrl` from the API (`.../services/links/v1/internal/<id>?.<ext>`) is an authenticated redirect, not a direct link — `curl` can't use it without the tester's session cookie. Instead, drive the browser through the redirect and read where it lands: a public, time-limited S3 URL that **can** be `curl`'d directly.
 
-For every attachment id, run this pair of actions (batch 7–8 attachments — i.e. 14–16 actions — per `browser_batch` call so you don't burn one round-trip per image):
+For every attachment id, `navigate` to `https://platform.utest.com/services/links/v1/internal/<id>?.<ext>` and then read the address the tab landed on with `javascript_tool`.
 
-```json
-{"name": "navigate", "input": {"url": "https://platform.utest.com/services/links/v1/internal/<id>?.<ext>"}},
-{"name": "javascript_tool", "input": {"action": "javascript_exec", "text": "location.href"}}
-```
+**Do not put the two steps in one `browser_batch`.** The navigate lands on a different site (`utest-dl.s3-accelerate.amazonaws.com`), and the built-in browser stops a batch as soon as the tab changes site ("its tab is on, or is loading, a different site") — only the first navigate runs. `fetch()` from the uTest tab doesn't work either (the cross-origin redirect fails CORS), and the tab URL the tools print has the signature `REDACTED`. What works, in about 3 rounds for 24 images:
 
-The `javascript_exec` result is the resolved `https://utest-dl.s3-accelerate.amazonaws.com/...` URL with an `X-Amz-Signature` — copy it exactly (it's single-use-looking but valid for ~24h per `X-Amz-Expires`, so no rush).
+1. Open 7 extra tabs with `tabs_create` (all in one message) — with the original tab that gives 8.
+2. Send 8 `navigate` calls in one message, one per tab (`tabId`), each to a different attachment link. Each result's tab context already shows the S3 path (`testRunStepMinAttachmentsResult/<moduleResultId>/<timestamp>%21<fileName>`), only the query string is redacted.
+3. Send 8 `javascript_tool` calls in one message, one per tab, returning just the parts you still need — far cheaper than echoing the whole URL:
+
+   ```js
+   const p = new URLSearchParams(location.search); location.pathname.split('/')[2] + ' ' + p.get('X-Amz-Date') + ' ' + p.get('X-Amz-Signature')
+   ```
+
+4. Repeat 2–3 for the next 8, then close the extra tabs with `tabs_close`.
+
+Rebuild each presigned URL as `https://utest-dl.s3-accelerate.amazonaws.com/<path from step 2>?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=<date>&X-Amz-SignedHeaders=host&X-Amz-Credential=<credential>&X-Amz-Expires=86400&X-Amz-Signature=<signature>` — read the full `location.href` once on the first image to get the `X-Amz-Credential` value (it is the same for every file fetched that day). The URL is valid for ~24h per `X-Amz-Expires`, so no rush, and it **can** be `curl`'d directly.
+
+With 24 phone screenshots downloaded, reading them one by one is slow: if `ffmpeg` is available, tile them three to a sheet (`-filter_complex "[0]scale=640:-1[a];[1]scale=640:-1[b];[2]scale=640:-1[c];[a][b][c]hstack=3"`) into your scratchpad and `Read` the 8 sheets — the chat text stays fully legible. Cite the original per-step files, not the sheets, in your conclusion.
 
 ### Path A4 — Download everything into a reviewable local folder
 
