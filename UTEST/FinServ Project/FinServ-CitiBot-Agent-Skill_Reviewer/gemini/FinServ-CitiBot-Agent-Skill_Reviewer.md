@@ -454,8 +454,13 @@ confirmed defect into a vague suggestion.
 Used whenever the review found anything that needs correcting. Structure:
 
 - Open with one sentence acknowledging the review and that some items need
-  fixing before approval (no greeting like "Dear" — this project's convention
-  is to skip salutations).
+  fixing before processing (no greeting like "Dear" — this project's
+  convention is to skip salutations).
+  Say "before processing" / "trước khi xử lý tiếp" — never "before
+  approval" / "trước khi approve": approving is the TE's call, not something
+  this message should promise. Opening to reuse: "I've reviewed your test
+  case and checked every screenshot against the datasheet. <one clause on
+  what is good>, but the following need fixing before processing:"
 - One numbered point per distinct defect, each point self-contained enough
   to act on without re-reading the conclusion: name the row, quote or
   describe what's wrong, say what the correct fix looks like, and — for

@@ -377,7 +377,12 @@ pillar it's about.
 Used whenever the check found anything Không đạt. Structure:
 
 - Open with one sentence: the peer review has a few rows that need fixing
-  before it can be approved.
+  before processing.
+  Say "before processing" / "trước khi xử lý tiếp" — never "before
+  approval" / "trước khi approve": approving is the TE's call, not something
+  this message should promise. Opening to reuse: "I've reviewed your peer
+  review and checked every row of the Peer Review tab. <one clause on
+  what is good>, but the following need fixing before processing:"
 - One numbered point per distinct defect. For a missing-category defect,
   spell out exactly what to do: pick a valid option from the dropdown for
   that pillar — even if none of them feel like a great fit, the closest one
