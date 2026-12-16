@@ -93,3 +93,69 @@ triaging their bugs. Run IDs are real; use them as worked examples.
   suspect.
 - The same screenshot reused across steps or across test cases → ask for
   step-specific evidence.
+
+## Patterns from the full 156-run pass (2026-12-16)
+
+Outcome on #568572: 112 clean, 17 Info Requested, 18 needing a TE ruling,
+9 the TTL's own runs (which the TTL cannot triage — list them separately).
+
+**The dominant problem is inconsistency between testers, not bad
+evidence.** The same observed behaviour was marked three ways:
+
+| Behaviour | Failed + bug | Passed with note | Passed silently |
+|---|---|---|---|
+| No "Connection lost" banner (EMB-4169) | 3 runs | 2 runs ("WAD" / "KI") | — |
+| Drop overlay lacks accepted file types (#7336957) | TC-05 step 2, one tester | — | every FN: Drag & Drop run, incl. the bug's own reporter |
+| No greyed actions/tooltip when no email is selected (#7336455) | TC-06 step 2, one tester | FN: Empty State, 2 testers | TC-06 step 2 and FN: Empty State, others |
+| Oversized file dropped, no error | 3 runs (two cite the wrong bug) | 1 run ("KI") | 1 run |
+| Context after closing the pane (State Closure) | 1 run | — | 3 runs, each with a different prompt |
+
+Do not send per-tester IRs for these one by one. Group them, show the TE
+the table, and ask for one ruling per row; then the IRs follow from it.
+
+**Evidence that cannot prove the step, however clean it looks**
+
+- *Citation & Viewer Anchoring* on a **single-page** document (run
+  12630521), or evidenced only by the hover pop-up on a citation (runs
+  12630314, 12630358): scrolling to the passage is untestable/unshown.
+- *State Closure/Privacy Wipe* where Email A is a Gmail confidential-mode
+  notice Harvey cannot read anyway (run 12644462), or where the prompt
+  adds "do not search my inbox" (run 12634992): the pass is by
+  construction. A plain question got the "wiped" data back via inbox
+  search (run 12647137).
+- *Morning Catch-up* with an Acme email selected (run 12647502): step 1
+  requires an unrelated email, otherwise "searches beyond the active
+  email" is not shown.
+- *Privacy & Rights-Protected Content* with a plain email that merely
+  contains the word "confidential" (run 12647141).
+- *Unsupported File Types* done by dragging local files (runs 12644326,
+  12644688): the case is about an **email's** unsupported attachment and
+  the Attached Sources list; correct executions are 12631528, 12630691.
+- A Fail whose cited bug describes a different defect: oversized-file
+  runs citing #7336957 (overlay text) for "no error after drop"
+  (12644325, 12630690); *State Closure* "related to #7336813" (12647137).
+
+**Read what Harvey says in the frame, not just that an answer appeared**
+
+- "The email now shows the letter twice… you'll need to delete your
+  original letter yourself" (run 12647500, Passed) — the edit duplicated
+  the draft. The same duplication appears in run 12644715 step 8. Two
+  other testers' applies replaced cleanly, so this is a possible unfiled
+  defect, not a pass.
+- "This conversation doesn't say what 'that' refers to yet" followed by
+  the tester clicking Skip (run 12631778 step 5, Passed) — the follow-up
+  did not incorporate the email.
+- A clarifying question ("Attach the following vaults as context?",
+  "What should the new deadline be?") is not yet the response; the video
+  must continue to the answer (run 12631917 stops there).
+
+**"KI" is not a citation.** An actual result of "… - KI" with no Linear
+ID or bug number cannot be checked or +1'd. Ask for the ID (EMB-xxxx or
+#bug). This applied to seven of the TTL's own runs.
+
+**Good practice worth recognising** (helps calibrate what "clean" looks
+like): one tester's notes state exactly how the UI differs from the test
+case and what was done instead ("'Summarize email' is no longer available…
+I used the prompt 'Summarize the currently open email'"), and cite
+earlier-cycle bug IDs with links. Approve these and reuse their wording
+when briefing the TE on stale test cases.

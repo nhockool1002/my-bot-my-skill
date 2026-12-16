@@ -121,6 +121,13 @@ record three things:
 
 Judgment patterns and worked examples: `references/triage_heuristics.md`.
 
+- **Earlier-cycle bugs and other testers' runs**: pull every submitted
+  run of the cycle and scan `actualResult` for bug IDs and `/issues/`
+  links from previous cycles, and look at how other testers' runs of the
+  same test case behaved. A new bug can duplicate an earlier-cycle bug the
+  workbook never lists, and a behaviour one tester reports can fail to
+  reproduce for another (domain notes §3–4; heuristics, "Corrections").
+
 ## Step 6 — Classify
 
 | Verdict | When |

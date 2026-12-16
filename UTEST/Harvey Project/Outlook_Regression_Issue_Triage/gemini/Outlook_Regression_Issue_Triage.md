@@ -125,6 +125,13 @@ record three things:
 
 Judgment patterns and worked examples: `references/triage_heuristics.md`.
 
+- **Earlier-cycle bugs and other testers' runs**: pull every submitted
+  run of the cycle and scan `actualResult` for bug IDs and `/issues/`
+  links from previous cycles, and look at how other testers' runs of the
+  same test case behaved. A new bug can duplicate an earlier-cycle bug the
+  workbook never lists, and a behaviour one tester reports can fail to
+  reproduce for another (domain notes §3–4; heuristics, "Corrections").
+
 ## Step 6 — Classify
 
 | Verdict | When |
@@ -337,6 +344,70 @@ which redirects a logged-in browser to a presigned S3 URL.
   scratch directory and dump it with `python3 -I` + `openpyxl`
   (`data_only=True`, every sheet). Tell the user a file was downloaded.
 
+### Contact sheets — the fast way to review many attachments
+
+Navigating a second tab to each attachment costs two round trips per file.
+For a batch (60–100 runs, hundreds of files) build a contact sheet **inside
+the uTest tab** instead: `<img>` and `<video>` elements may point straight
+at the same-origin link `/services/links/v1/internal/<id>?.<ext>` — media
+elements follow the redirect to S3 without CORS — so several attachments,
+or several moments of one video, fit in a single screenshot.
+
+```js
+window.__sheet = async (cells, cols = 2) => {
+  let o = document.getElementById('__ov');
+  if (!o) { o = document.createElement('div'); o.id = '__ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:grid;gap:2px';
+    document.body.appendChild(o); }
+  o.innerHTML = ''; o.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  o.style.gridTemplateRows = `repeat(${Math.ceil(cells.length / cols)},1fr)`;
+  return JSON.stringify(await Promise.all(cells.map(c => new Promise(done => {
+    const d = document.createElement('div'); d.style.cssText = 'position:relative;overflow:hidden;background:#222;min-height:0';
+    const lab = document.createElement('div');
+    lab.style.cssText = 'position:absolute;left:0;bottom:0;background:#ff0;color:#000;font:11px monospace;padding:1px 3px;z-index:2';
+    const to = setTimeout(() => { lab.textContent += ' TIMEOUT'; done('timeout ' + c.id); }, 25000);
+    let el;
+    if (/^(mp4|mov|webm)$/.test(c.ext)) {
+      el = document.createElement('video'); el.muted = true; el.preload = 'auto';
+      el.onloadedmetadata = () => { const t = c.t <= 1 ? c.t * el.duration : c.t;
+        lab.textContent = `${c.label} ${c.id} @${Math.round(t)}/${Math.round(el.duration)}s`;
+        el.currentTime = Math.min(t, el.duration - 0.2); };
+      el.onseeked = () => { clearTimeout(to); setTimeout(() => done(Math.round(el.duration)), 200); };
+    } else if (/^(png|jpe?g|gif|webp)$/.test(c.ext)) {
+      el = document.createElement('img'); lab.textContent = `${c.label} ${c.id}`;
+      el.onload = () => { clearTimeout(to); done('img'); };
+    } else { el = document.createElement('div'); el.textContent = '(non-media .' + c.ext + ')'; el.style.color = '#fff';
+      lab.textContent = `${c.label} ${c.id}`; clearTimeout(to); setTimeout(() => done('skip'), 10); }
+    el.onerror = () => { clearTimeout(to); lab.textContent += ' ERR'; done('err ' + c.id); };
+    el.style.cssText += ';width:100%;height:100%;object-fit:contain';
+    if (el.tagName !== 'DIV') el.src = `/services/links/v1/internal/${c.id}?.${c.ext}`;
+    d.append(el, lab); o.appendChild(d);
+  }))));
+};
+```
+
+Build one flat `cells` list for the whole batch — an image is one cell, a
+video is four cells at `t = 0.08, 0.4, 0.7, 0.97` — each labelled
+`"<runId> <tester> s<step>"`, then page through it four cells at a time
+(2×2) with `__sheet(cells.slice(i*4, i*4+4))` followed by a full-scale
+screenshot. Five or six pages fit in one batched call. Verified on #568572:
+at 2×2 the pane title `Harvey (main)` / `Harvey (US)` is legible; at 3×2 it
+is not reliably so. Remove `#__ov` when done.
+
+Limits to state in the report: four frames are a sample, not the video —
+a cancel click, a Wi-Fi toggle or an Undo can fall between frames. When
+the verdict hinges on one moment, add cells at explicit second offsets
+(`t > 1` is read as seconds) before concluding. A cell that returns
+`timeout` was **not reviewed**; say so rather than assuming it is fine.
+
+### Step attachments (confirmed)
+
+`steps[].attachments[]` and the `MINIMUM_REQUIRED_ATTACHMENTS` module's
+`attachments[]` overlap — de-duplicate by `id`. Entries carry `id` and
+`fileName`; take the extension from `fileName`. FN:/AI: steps have
+`minNumberOfAttachments = 1`; TC-xx steps have no minimum, and testers
+often attach one video to the last step that covers the earlier ones.
+
 ---
 ## references/message_templates.md
 # Message templates — Outlook Regression Issue Triage
@@ -478,6 +549,22 @@ therefore say `Prod` even though the video shows `Harvey (main)`. So:
 - Field = `Main` + video shows another add-in → still wrong environment.
   The video wins over the dropdown, always.
 
+### Stale evidence from the wrong add-in does occur
+
+On #568572 the Main add-in was re-added part-way through (TE announcement,
+2026-12-11). Two runs still carried a screenshot taken earlier on
+**`Harvey (US)`** (pane title `Harvey (US)`, a "Client Matter" chip in the
+pane header) next to newer Main evidence for the same step: run 12633923
+step 4 and run 12631778 step 2. All 156 submitted runs were otherwise on
+Main. So check **every** attachment's pane title, not one per run; an
+older-looking attachment ID among newer ones is a hint. When the same step
+also has valid Main evidence, ask for the stale file to be removed or
+replaced — it is not a rejection.
+
+The run's `environmentDescription` is unrelated to all this: runs labelled
+"macOS … Brave" or "Linux Ubuntu - Chromium" showed Outlook Classic on
+Windows in their evidence.
+
 ## 2. Scope (cycle Overview, #568572)
 
 **Required environment:** Windows 10 & 11, **Outlook Classic** only.
@@ -536,6 +623,24 @@ Rows that have already mattered in practice:
 Always dump the live workbook (`openpyxl`, all three tabs) rather than
 trusting this table — the file is re-exported between cycles.
 
+### Third source: bugs from earlier cycles
+
+Experienced testers cite bugs filed in **previous** cycles of this product
+in their step results. These are not in the workbook and not in this
+cycle's Issues tab, so a new bug for the same behaviour looks fresh unless
+you check. Seen on #568572:
+
+| Earlier bug | Cycle | Behaviour | Collides with |
+|---|---|---|---|
+| #7220400 | 554034 | Email & document citations do not scroll to the target text | #7336822 (approved as new on #568572) |
+| #7175559 | 560482 | Files over the size limit fail silently, no validation message | "FN: Oversized File Upload (Negative)" failures |
+| #7269939 | — (marked WNF by the tester citing it) | Harvey summarizes an encrypted email | #7336813 |
+
+Before recommending approval of a new bug, grep every run's
+`actualResult` in the cycle for `#` + 7 digits and for `/issues/` links,
+and compare. A match is a duplicate candidate to raise with the TE — open
+the earlier bug to confirm before calling it.
+
 ## 4. When the test case and the product disagree
 
 Several test-case expected results on #568572 describe older behaviour. A
@@ -555,6 +660,23 @@ citations side by side.
   (new thread) — consistent with EMB-4552.
 - **FN: Network Loss Mid-Stream** expects a "Connection lost" banner —
   contradicted by Won't-Fix EMB-4169.
+
+Behaviour is not always reproducible across testers — do not build a
+WAD call on one tester's video. On #568572, TC-06 step 4 (does the earlier
+conversation survive opening an email from the contextless state?) reset
+to a new thread for one tester (bug #7336472) and **kept the conversation**
+for another (run 12634674, same build, same day). Likewise the
+prompt-injection case returned a clean refusal for three testers and "A
+network error occurred" for one (#7338779). Check how the other runs of
+the same test case behaved before calling something WAD or a defect.
+
+Other expected-result clauses that Main no longer satisfies (testers mark
+them Passed-with-note or Failed, inconsistently — see the testcase
+heuristics): the "Summarize email" quick action (Main offers "Summarize
+recent emails"; testers type the prompt instead); the "green check" after
+upload (Main shows an "Uploading…" line, then an "N files" chip); the
+header showing the open email's subject; and "previous chat history
+remains visible" after rapid email switching.
 
 ## 5. Issue-report requirements (Overview "Issue Reporting Instructions")
 
@@ -717,3 +839,28 @@ Patterns from the first full triage of cycle #568572 (9 issues,
 - Standalone bug with `Test Case name` filled but no
   `sourceTestRunResultAssociation` (#7336957) is fine; note that other
   testers' runs reference it by "+1".
+
+## Corrections learned after the testcase pass (2026-12-16)
+
+Triaging the cycle's 156 runs afterwards overturned or weakened three of
+the issue verdicts above. The lesson is procedural: **read the test-case
+runs before finalising issue verdicts**, because other testers' runs of
+the same case are evidence about the bug.
+
+- **#7336813 — "no evidence of a truly encrypted email" was wrong.** Run
+  12636738 (another tester, same case family) shows Harvey summarising in
+  detail an email bannered "Encrypted - Permission granted by …", and that
+  tester cites earlier bug #7269939 as won't-fix. The right framing was
+  "duplicate of a known won't-fix", not "works as designed". An absence of
+  evidence in one report's video is not evidence of absence.
+- **#7336472 — the WAD lean (EMB-4552) was too strong.** Run 12634674
+  shows the earlier conversation persisting after opening an email from
+  the contextless state. The behaviour is inconsistent between testers,
+  which is itself reportable; EMB-4552 is about switching between Outlook
+  conversations and does not clearly cover contextless → email.
+- **#7336822 — approved as new, but an earlier-cycle bug exists.** Run
+  12630414 fails the same case citing #7220400 (cycle 554034). See the
+  "third source" table in the domain notes.
+
+When a drafted rejection reason asserts a negative ("the video does not
+show…", "no tester has…"), scope it to what was actually reviewed.

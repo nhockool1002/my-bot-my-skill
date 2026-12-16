@@ -8,12 +8,11 @@ description: Triage submitted test-case executions on uTest for the Harvey.ai Ou
 Sibling of `Outlook_Regression_Issue_Triage` (same cycle family, same
 references) and modelled on `Harvey_Multiturn_Feature_Testcase_Triage`.
 
-> Provenance: written 2026-12-15 from cycle #568572's Overview,
-> attachments, run list (169 runs) and the step detail of the seven Failed
-> runs that have bugs attached; the environment/evidence method was proven
-> on those bugs' videos. Step-level attachments on Passed runs had not yet
-> been opened when this was written — verify the attachment shape on the
-> first real run and update `references/api_reference.md` if it differs.
+> Provenance: written 2026-12-15 from cycle #568572's Overview and
+> attachments; exercised 2026-12-16 on all 156 submitted runs of that cycle
+> (305 attachments, 108 videos) using the contact-sheet method in
+> `references/api_reference.md`. The patterns that pass surfaced are in
+> `references/triage_heuristics.md` — read its last section before a batch.
 
 ## Hard rules
 
@@ -129,6 +128,24 @@ More patterns: `references/triage_heuristics.md`.
 | **Info Requested** | Evidence missing or doesn't show the pane title; a step skipped or N/A'd where it wasn't optional; Fail without a bug reference; "+1" not actually added; status and actual result disagree. Draft the IR. |
 | **Recommend: Pending Rejection** | Evidence from a non-Main add-in, New Outlook/OWA/Mac, or another run; evidence contradicts the claimed result across the run; core steps not executed. |
 | **Escalate to TE** | The only blocker is a test-case-vs-product conflict or a Fail on a Won't-Fix item where the TE must say how such steps should be marked. |
+
+## Working a large batch
+
+- "The first N" means the cycle's Test Cases list as the TTL sees it:
+  sorted by run ID descending. If the count the user gives does not match
+  what the API returns for the stated filter, ask which runs they mean
+  before reviewing evidence — the API pass is cheap, the evidence pass is
+  not.
+- Pull every run's detail first and read all `actualResult`/`comment`
+  text across the batch before opening any evidence: tester notes show
+  which behaviours are contested and which earlier bugs are being cited.
+- Review evidence with contact sheets, check the pane title on **every**
+  attachment, and keep a one-line note per run as you go.
+- The TTL's own runs are in the list. Review them, but report them in
+  their own table — the TTL cannot triage their own work.
+- After the batch, compare runs of the same test case across testers and
+  report contested behaviours as groups for the TE (heuristics, last
+  section), and re-check any issue verdicts those runs bear on.
 
 ## Step 5 — Output (every batch)
 

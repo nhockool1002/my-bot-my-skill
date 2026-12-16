@@ -176,3 +176,67 @@ which redirects a logged-in browser to a presigned S3 URL.
   search for the file name rather than assuming). Copy it into a fresh
   scratch directory and dump it with `python3 -I` + `openpyxl`
   (`data_only=True`, every sheet). Tell the user a file was downloaded.
+
+### Contact sheets — the fast way to review many attachments
+
+Navigating a second tab to each attachment costs two round trips per file.
+For a batch (60–100 runs, hundreds of files) build a contact sheet **inside
+the uTest tab** instead: `<img>` and `<video>` elements may point straight
+at the same-origin link `/services/links/v1/internal/<id>?.<ext>` — media
+elements follow the redirect to S3 without CORS — so several attachments,
+or several moments of one video, fit in a single screenshot.
+
+```js
+window.__sheet = async (cells, cols = 2) => {
+  let o = document.getElementById('__ov');
+  if (!o) { o = document.createElement('div'); o.id = '__ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:grid;gap:2px';
+    document.body.appendChild(o); }
+  o.innerHTML = ''; o.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  o.style.gridTemplateRows = `repeat(${Math.ceil(cells.length / cols)},1fr)`;
+  return JSON.stringify(await Promise.all(cells.map(c => new Promise(done => {
+    const d = document.createElement('div'); d.style.cssText = 'position:relative;overflow:hidden;background:#222;min-height:0';
+    const lab = document.createElement('div');
+    lab.style.cssText = 'position:absolute;left:0;bottom:0;background:#ff0;color:#000;font:11px monospace;padding:1px 3px;z-index:2';
+    const to = setTimeout(() => { lab.textContent += ' TIMEOUT'; done('timeout ' + c.id); }, 25000);
+    let el;
+    if (/^(mp4|mov|webm)$/.test(c.ext)) {
+      el = document.createElement('video'); el.muted = true; el.preload = 'auto';
+      el.onloadedmetadata = () => { const t = c.t <= 1 ? c.t * el.duration : c.t;
+        lab.textContent = `${c.label} ${c.id} @${Math.round(t)}/${Math.round(el.duration)}s`;
+        el.currentTime = Math.min(t, el.duration - 0.2); };
+      el.onseeked = () => { clearTimeout(to); setTimeout(() => done(Math.round(el.duration)), 200); };
+    } else if (/^(png|jpe?g|gif|webp)$/.test(c.ext)) {
+      el = document.createElement('img'); lab.textContent = `${c.label} ${c.id}`;
+      el.onload = () => { clearTimeout(to); done('img'); };
+    } else { el = document.createElement('div'); el.textContent = '(non-media .' + c.ext + ')'; el.style.color = '#fff';
+      lab.textContent = `${c.label} ${c.id}`; clearTimeout(to); setTimeout(() => done('skip'), 10); }
+    el.onerror = () => { clearTimeout(to); lab.textContent += ' ERR'; done('err ' + c.id); };
+    el.style.cssText += ';width:100%;height:100%;object-fit:contain';
+    if (el.tagName !== 'DIV') el.src = `/services/links/v1/internal/${c.id}?.${c.ext}`;
+    d.append(el, lab); o.appendChild(d);
+  }))));
+};
+```
+
+Build one flat `cells` list for the whole batch — an image is one cell, a
+video is four cells at `t = 0.08, 0.4, 0.7, 0.97` — each labelled
+`"<runId> <tester> s<step>"`, then page through it four cells at a time
+(2×2) with `__sheet(cells.slice(i*4, i*4+4))` followed by a full-scale
+screenshot. Five or six pages fit in one batched call. Verified on #568572:
+at 2×2 the pane title `Harvey (main)` / `Harvey (US)` is legible; at 3×2 it
+is not reliably so. Remove `#__ov` when done.
+
+Limits to state in the report: four frames are a sample, not the video —
+a cancel click, a Wi-Fi toggle or an Undo can fall between frames. When
+the verdict hinges on one moment, add cells at explicit second offsets
+(`t > 1` is read as seconds) before concluding. A cell that returns
+`timeout` was **not reviewed**; say so rather than assuming it is fine.
+
+### Step attachments (confirmed)
+
+`steps[].attachments[]` and the `MINIMUM_REQUIRED_ATTACHMENTS` module's
+`attachments[]` overlap — de-duplicate by `id`. Entries carry `id` and
+`fileName`; take the extension from `fileName`. FN:/AI: steps have
+`minNumberOfAttachments = 1`; TC-xx steps have no minimum, and testers
+often attach one video to the last step that covers the earlier ones.

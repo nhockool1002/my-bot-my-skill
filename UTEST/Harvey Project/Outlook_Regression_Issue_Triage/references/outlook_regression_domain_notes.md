@@ -60,6 +60,22 @@ therefore say `Prod` even though the video shows `Harvey (main)`. So:
 - Field = `Main` + video shows another add-in → still wrong environment.
   The video wins over the dropdown, always.
 
+### Stale evidence from the wrong add-in does occur
+
+On #568572 the Main add-in was re-added part-way through (TE announcement,
+2026-12-11). Two runs still carried a screenshot taken earlier on
+**`Harvey (US)`** (pane title `Harvey (US)`, a "Client Matter" chip in the
+pane header) next to newer Main evidence for the same step: run 12633923
+step 4 and run 12631778 step 2. All 156 submitted runs were otherwise on
+Main. So check **every** attachment's pane title, not one per run; an
+older-looking attachment ID among newer ones is a hint. When the same step
+also has valid Main evidence, ask for the stale file to be removed or
+replaced — it is not a rejection.
+
+The run's `environmentDescription` is unrelated to all this: runs labelled
+"macOS … Brave" or "Linux Ubuntu - Chromium" showed Outlook Classic on
+Windows in their evidence.
+
 ## 2. Scope (cycle Overview, #568572)
 
 **Required environment:** Windows 10 & 11, **Outlook Classic** only.
@@ -118,6 +134,24 @@ Rows that have already mattered in practice:
 Always dump the live workbook (`openpyxl`, all three tabs) rather than
 trusting this table — the file is re-exported between cycles.
 
+### Third source: bugs from earlier cycles
+
+Experienced testers cite bugs filed in **previous** cycles of this product
+in their step results. These are not in the workbook and not in this
+cycle's Issues tab, so a new bug for the same behaviour looks fresh unless
+you check. Seen on #568572:
+
+| Earlier bug | Cycle | Behaviour | Collides with |
+|---|---|---|---|
+| #7220400 | 554034 | Email & document citations do not scroll to the target text | #7336822 (approved as new on #568572) |
+| #7175559 | 560482 | Files over the size limit fail silently, no validation message | "FN: Oversized File Upload (Negative)" failures |
+| #7269939 | — (marked WNF by the tester citing it) | Harvey summarizes an encrypted email | #7336813 |
+
+Before recommending approval of a new bug, grep every run's
+`actualResult` in the cycle for `#` + 7 digits and for `/issues/` links,
+and compare. A match is a duplicate candidate to raise with the TE — open
+the earlier bug to confirm before calling it.
+
 ## 4. When the test case and the product disagree
 
 Several test-case expected results on #568572 describe older behaviour. A
@@ -137,6 +171,23 @@ citations side by side.
   (new thread) — consistent with EMB-4552.
 - **FN: Network Loss Mid-Stream** expects a "Connection lost" banner —
   contradicted by Won't-Fix EMB-4169.
+
+Behaviour is not always reproducible across testers — do not build a
+WAD call on one tester's video. On #568572, TC-06 step 4 (does the earlier
+conversation survive opening an email from the contextless state?) reset
+to a new thread for one tester (bug #7336472) and **kept the conversation**
+for another (run 12634674, same build, same day). Likewise the
+prompt-injection case returned a clean refusal for three testers and "A
+network error occurred" for one (#7338779). Check how the other runs of
+the same test case behaved before calling something WAD or a defect.
+
+Other expected-result clauses that Main no longer satisfies (testers mark
+them Passed-with-note or Failed, inconsistently — see the testcase
+heuristics): the "Summarize email" quick action (Main offers "Summarize
+recent emails"; testers type the prompt instead); the "green check" after
+upload (Main shows an "Uploading…" line, then an "N files" chip); the
+header showing the open email's subject; and "previous chat history
+remains visible" after rapid email switching.
 
 ## 5. Issue-report requirements (Overview "Issue Reporting Instructions")
 

@@ -94,3 +94,28 @@ Patterns from the first full triage of cycle #568572 (9 issues,
 - Standalone bug with `Test Case name` filled but no
   `sourceTestRunResultAssociation` (#7336957) is fine; note that other
   testers' runs reference it by "+1".
+
+## Corrections learned after the testcase pass (2026-12-16)
+
+Triaging the cycle's 156 runs afterwards overturned or weakened three of
+the issue verdicts above. The lesson is procedural: **read the test-case
+runs before finalising issue verdicts**, because other testers' runs of
+the same case are evidence about the bug.
+
+- **#7336813 — "no evidence of a truly encrypted email" was wrong.** Run
+  12636738 (another tester, same case family) shows Harvey summarising in
+  detail an email bannered "Encrypted - Permission granted by …", and that
+  tester cites earlier bug #7269939 as won't-fix. The right framing was
+  "duplicate of a known won't-fix", not "works as designed". An absence of
+  evidence in one report's video is not evidence of absence.
+- **#7336472 — the WAD lean (EMB-4552) was too strong.** Run 12634674
+  shows the earlier conversation persisting after opening an email from
+  the contextless state. The behaviour is inconsistent between testers,
+  which is itself reportable; EMB-4552 is about switching between Outlook
+  conversations and does not clearly cover contextless → email.
+- **#7336822 — approved as new, but an earlier-cycle bug exists.** Run
+  12630414 fails the same case citing #7220400 (cycle 554034). See the
+  "third source" table in the domain notes.
+
+When a drafted rejection reason asserts a negative ("the video does not
+show…", "no tester has…"), scope it to what was actually reviewed.

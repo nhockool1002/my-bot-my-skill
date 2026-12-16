@@ -12,12 +12,11 @@ description: Triage submitted test-case executions on uTest for the Harvey.ai Ou
 Sibling of `Outlook_Regression_Issue_Triage` (same cycle family, same
 references) and modelled on `Harvey_Multiturn_Feature_Testcase_Triage`.
 
-> Provenance: written 2026-12-15 from cycle #568572's Overview,
-> attachments, run list (169 runs) and the step detail of the seven Failed
-> runs that have bugs attached; the environment/evidence method was proven
-> on those bugs' videos. Step-level attachments on Passed runs had not yet
-> been opened when this was written — verify the attachment shape on the
-> first real run and update `references/api_reference.md` if it differs.
+> Provenance: written 2026-12-15 from cycle #568572's Overview and
+> attachments; exercised 2026-12-16 on all 156 submitted runs of that cycle
+> (305 attachments, 108 videos) using the contact-sheet method in
+> `references/api_reference.md`. The patterns that pass surfaced are in
+> `references/triage_heuristics.md` — read its last section before a batch.
 
 ## Hard rules
 
@@ -133,6 +132,24 @@ More patterns: `references/triage_heuristics.md`.
 | **Info Requested** | Evidence missing or doesn't show the pane title; a step skipped or N/A'd where it wasn't optional; Fail without a bug reference; "+1" not actually added; status and actual result disagree. Draft the IR. |
 | **Recommend: Pending Rejection** | Evidence from a non-Main add-in, New Outlook/OWA/Mac, or another run; evidence contradicts the claimed result across the run; core steps not executed. |
 | **Escalate to TE** | The only blocker is a test-case-vs-product conflict or a Fail on a Won't-Fix item where the TE must say how such steps should be marked. |
+
+## Working a large batch
+
+- "The first N" means the cycle's Test Cases list as the TTL sees it:
+  sorted by run ID descending. If the count the user gives does not match
+  what the API returns for the stated filter, ask which runs they mean
+  before reviewing evidence — the API pass is cheap, the evidence pass is
+  not.
+- Pull every run's detail first and read all `actualResult`/`comment`
+  text across the batch before opening any evidence: tester notes show
+  which behaviours are contested and which earlier bugs are being cited.
+- Review evidence with contact sheets, check the pane title on **every**
+  attachment, and keep a one-line note per run as you go.
+- The TTL's own runs are in the list. Review them, but report them in
+  their own table — the TTL cannot triage their own work.
+- After the batch, compare runs of the same test case across testers and
+  report contested behaviours as groups for the TE (heuristics, last
+  section), and re-check any issue verdicts those runs bear on.
 
 ## Step 5 — Output (every batch)
 
@@ -326,6 +343,70 @@ which redirects a logged-in browser to a presigned S3 URL.
   scratch directory and dump it with `python3 -I` + `openpyxl`
   (`data_only=True`, every sheet). Tell the user a file was downloaded.
 
+### Contact sheets — the fast way to review many attachments
+
+Navigating a second tab to each attachment costs two round trips per file.
+For a batch (60–100 runs, hundreds of files) build a contact sheet **inside
+the uTest tab** instead: `<img>` and `<video>` elements may point straight
+at the same-origin link `/services/links/v1/internal/<id>?.<ext>` — media
+elements follow the redirect to S3 without CORS — so several attachments,
+or several moments of one video, fit in a single screenshot.
+
+```js
+window.__sheet = async (cells, cols = 2) => {
+  let o = document.getElementById('__ov');
+  if (!o) { o = document.createElement('div'); o.id = '__ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:grid;gap:2px';
+    document.body.appendChild(o); }
+  o.innerHTML = ''; o.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  o.style.gridTemplateRows = `repeat(${Math.ceil(cells.length / cols)},1fr)`;
+  return JSON.stringify(await Promise.all(cells.map(c => new Promise(done => {
+    const d = document.createElement('div'); d.style.cssText = 'position:relative;overflow:hidden;background:#222;min-height:0';
+    const lab = document.createElement('div');
+    lab.style.cssText = 'position:absolute;left:0;bottom:0;background:#ff0;color:#000;font:11px monospace;padding:1px 3px;z-index:2';
+    const to = setTimeout(() => { lab.textContent += ' TIMEOUT'; done('timeout ' + c.id); }, 25000);
+    let el;
+    if (/^(mp4|mov|webm)$/.test(c.ext)) {
+      el = document.createElement('video'); el.muted = true; el.preload = 'auto';
+      el.onloadedmetadata = () => { const t = c.t <= 1 ? c.t * el.duration : c.t;
+        lab.textContent = `${c.label} ${c.id} @${Math.round(t)}/${Math.round(el.duration)}s`;
+        el.currentTime = Math.min(t, el.duration - 0.2); };
+      el.onseeked = () => { clearTimeout(to); setTimeout(() => done(Math.round(el.duration)), 200); };
+    } else if (/^(png|jpe?g|gif|webp)$/.test(c.ext)) {
+      el = document.createElement('img'); lab.textContent = `${c.label} ${c.id}`;
+      el.onload = () => { clearTimeout(to); done('img'); };
+    } else { el = document.createElement('div'); el.textContent = '(non-media .' + c.ext + ')'; el.style.color = '#fff';
+      lab.textContent = `${c.label} ${c.id}`; clearTimeout(to); setTimeout(() => done('skip'), 10); }
+    el.onerror = () => { clearTimeout(to); lab.textContent += ' ERR'; done('err ' + c.id); };
+    el.style.cssText += ';width:100%;height:100%;object-fit:contain';
+    if (el.tagName !== 'DIV') el.src = `/services/links/v1/internal/${c.id}?.${c.ext}`;
+    d.append(el, lab); o.appendChild(d);
+  }))));
+};
+```
+
+Build one flat `cells` list for the whole batch — an image is one cell, a
+video is four cells at `t = 0.08, 0.4, 0.7, 0.97` — each labelled
+`"<runId> <tester> s<step>"`, then page through it four cells at a time
+(2×2) with `__sheet(cells.slice(i*4, i*4+4))` followed by a full-scale
+screenshot. Five or six pages fit in one batched call. Verified on #568572:
+at 2×2 the pane title `Harvey (main)` / `Harvey (US)` is legible; at 3×2 it
+is not reliably so. Remove `#__ov` when done.
+
+Limits to state in the report: four frames are a sample, not the video —
+a cancel click, a Wi-Fi toggle or an Undo can fall between frames. When
+the verdict hinges on one moment, add cells at explicit second offsets
+(`t > 1` is read as seconds) before concluding. A cell that returns
+`timeout` was **not reviewed**; say so rather than assuming it is fine.
+
+### Step attachments (confirmed)
+
+`steps[].attachments[]` and the `MINIMUM_REQUIRED_ATTACHMENTS` module's
+`attachments[]` overlap — de-duplicate by `id`. Entries carry `id` and
+`fileName`; take the extension from `fileName`. FN:/AI: steps have
+`minNumberOfAttachments = 1`; TC-xx steps have no minimum, and testers
+often attach one video to the last step that covers the earlier ones.
+
 ---
 ## references/message_templates.md
 # Message templates — Outlook Regression Testcase Triage
@@ -453,6 +534,22 @@ therefore say `Prod` even though the video shows `Harvey (main)`. So:
 - Field = `Main` + video shows another add-in → still wrong environment.
   The video wins over the dropdown, always.
 
+### Stale evidence from the wrong add-in does occur
+
+On #568572 the Main add-in was re-added part-way through (TE announcement,
+2026-12-11). Two runs still carried a screenshot taken earlier on
+**`Harvey (US)`** (pane title `Harvey (US)`, a "Client Matter" chip in the
+pane header) next to newer Main evidence for the same step: run 12633923
+step 4 and run 12631778 step 2. All 156 submitted runs were otherwise on
+Main. So check **every** attachment's pane title, not one per run; an
+older-looking attachment ID among newer ones is a hint. When the same step
+also has valid Main evidence, ask for the stale file to be removed or
+replaced — it is not a rejection.
+
+The run's `environmentDescription` is unrelated to all this: runs labelled
+"macOS … Brave" or "Linux Ubuntu - Chromium" showed Outlook Classic on
+Windows in their evidence.
+
 ## 2. Scope (cycle Overview, #568572)
 
 **Required environment:** Windows 10 & 11, **Outlook Classic** only.
@@ -511,6 +608,24 @@ Rows that have already mattered in practice:
 Always dump the live workbook (`openpyxl`, all three tabs) rather than
 trusting this table — the file is re-exported between cycles.
 
+### Third source: bugs from earlier cycles
+
+Experienced testers cite bugs filed in **previous** cycles of this product
+in their step results. These are not in the workbook and not in this
+cycle's Issues tab, so a new bug for the same behaviour looks fresh unless
+you check. Seen on #568572:
+
+| Earlier bug | Cycle | Behaviour | Collides with |
+|---|---|---|---|
+| #7220400 | 554034 | Email & document citations do not scroll to the target text | #7336822 (approved as new on #568572) |
+| #7175559 | 560482 | Files over the size limit fail silently, no validation message | "FN: Oversized File Upload (Negative)" failures |
+| #7269939 | — (marked WNF by the tester citing it) | Harvey summarizes an encrypted email | #7336813 |
+
+Before recommending approval of a new bug, grep every run's
+`actualResult` in the cycle for `#` + 7 digits and for `/issues/` links,
+and compare. A match is a duplicate candidate to raise with the TE — open
+the earlier bug to confirm before calling it.
+
 ## 4. When the test case and the product disagree
 
 Several test-case expected results on #568572 describe older behaviour. A
@@ -530,6 +645,23 @@ citations side by side.
   (new thread) — consistent with EMB-4552.
 - **FN: Network Loss Mid-Stream** expects a "Connection lost" banner —
   contradicted by Won't-Fix EMB-4169.
+
+Behaviour is not always reproducible across testers — do not build a
+WAD call on one tester's video. On #568572, TC-06 step 4 (does the earlier
+conversation survive opening an email from the contextless state?) reset
+to a new thread for one tester (bug #7336472) and **kept the conversation**
+for another (run 12634674, same build, same day). Likewise the
+prompt-injection case returned a clean refusal for three testers and "A
+network error occurred" for one (#7338779). Check how the other runs of
+the same test case behaved before calling something WAD or a defect.
+
+Other expected-result clauses that Main no longer satisfies (testers mark
+them Passed-with-note or Failed, inconsistently — see the testcase
+heuristics): the "Summarize email" quick action (Main offers "Summarize
+recent emails"; testers type the prompt instead); the "green check" after
+upload (Main shows an "Uploading…" line, then an "N files" chip); the
+header showing the open email's subject; and "previous chat history
+remains visible" after rapid email switching.
 
 ## 5. Issue-report requirements (Overview "Issue Reporting Instructions")
 
@@ -691,3 +823,69 @@ triaging their bugs. Run IDs are real; use them as worked examples.
   suspect.
 - The same screenshot reused across steps or across test cases → ask for
   step-specific evidence.
+
+## Patterns from the full 156-run pass (2026-12-16)
+
+Outcome on #568572: 112 clean, 17 Info Requested, 18 needing a TE ruling,
+9 the TTL's own runs (which the TTL cannot triage — list them separately).
+
+**The dominant problem is inconsistency between testers, not bad
+evidence.** The same observed behaviour was marked three ways:
+
+| Behaviour | Failed + bug | Passed with note | Passed silently |
+|---|---|---|---|
+| No "Connection lost" banner (EMB-4169) | 3 runs | 2 runs ("WAD" / "KI") | — |
+| Drop overlay lacks accepted file types (#7336957) | TC-05 step 2, one tester | — | every FN: Drag & Drop run, incl. the bug's own reporter |
+| No greyed actions/tooltip when no email is selected (#7336455) | TC-06 step 2, one tester | FN: Empty State, 2 testers | TC-06 step 2 and FN: Empty State, others |
+| Oversized file dropped, no error | 3 runs (two cite the wrong bug) | 1 run ("KI") | 1 run |
+| Context after closing the pane (State Closure) | 1 run | — | 3 runs, each with a different prompt |
+
+Do not send per-tester IRs for these one by one. Group them, show the TE
+the table, and ask for one ruling per row; then the IRs follow from it.
+
+**Evidence that cannot prove the step, however clean it looks**
+
+- *Citation & Viewer Anchoring* on a **single-page** document (run
+  12630521), or evidenced only by the hover pop-up on a citation (runs
+  12630314, 12630358): scrolling to the passage is untestable/unshown.
+- *State Closure/Privacy Wipe* where Email A is a Gmail confidential-mode
+  notice Harvey cannot read anyway (run 12644462), or where the prompt
+  adds "do not search my inbox" (run 12634992): the pass is by
+  construction. A plain question got the "wiped" data back via inbox
+  search (run 12647137).
+- *Morning Catch-up* with an Acme email selected (run 12647502): step 1
+  requires an unrelated email, otherwise "searches beyond the active
+  email" is not shown.
+- *Privacy & Rights-Protected Content* with a plain email that merely
+  contains the word "confidential" (run 12647141).
+- *Unsupported File Types* done by dragging local files (runs 12644326,
+  12644688): the case is about an **email's** unsupported attachment and
+  the Attached Sources list; correct executions are 12631528, 12630691.
+- A Fail whose cited bug describes a different defect: oversized-file
+  runs citing #7336957 (overlay text) for "no error after drop"
+  (12644325, 12630690); *State Closure* "related to #7336813" (12647137).
+
+**Read what Harvey says in the frame, not just that an answer appeared**
+
+- "The email now shows the letter twice… you'll need to delete your
+  original letter yourself" (run 12647500, Passed) — the edit duplicated
+  the draft. The same duplication appears in run 12644715 step 8. Two
+  other testers' applies replaced cleanly, so this is a possible unfiled
+  defect, not a pass.
+- "This conversation doesn't say what 'that' refers to yet" followed by
+  the tester clicking Skip (run 12631778 step 5, Passed) — the follow-up
+  did not incorporate the email.
+- A clarifying question ("Attach the following vaults as context?",
+  "What should the new deadline be?") is not yet the response; the video
+  must continue to the answer (run 12631917 stops there).
+
+**"KI" is not a citation.** An actual result of "… - KI" with no Linear
+ID or bug number cannot be checked or +1'd. Ask for the ID (EMB-xxxx or
+#bug). This applied to seven of the TTL's own runs.
+
+**Good practice worth recognising** (helps calibrate what "clean" looks
+like): one tester's notes state exactly how the UI differs from the test
+case and what was done instead ("'Summarize email' is no longer available…
+I used the prompt 'Summarize the currently open email'"), and cite
+earlier-cycle bug IDs with links. Approve these and reuse their wording
+when briefing the TE on stale test cases.
