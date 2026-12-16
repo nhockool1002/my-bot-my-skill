@@ -103,6 +103,16 @@ def rows_from_csv_text(raw_csv):
 # Local .xlsx (read + write)
 # ---------------------------------------------------------------------------
 
+def _cell_text(c):
+    """Cell -> text. A Google-Sheets .xlsx export stores Round/ID as floats (1.0), an
+    Excel-native file as ints -- normalise so '1.0' never hides a data row."""
+    if c is None:
+        return ""
+    if isinstance(c, float) and c.is_integer():
+        return str(int(c))
+    return str(c)
+
+
 def rows_from_xlsx(path, sheet_name):
     try:
         import openpyxl
@@ -116,7 +126,7 @@ def rows_from_xlsx(path, sheet_name):
     ws = wb[sheet_name]
     out = []
     for row in ws.iter_rows(values_only=True):
-        out.append(["" if c is None else str(c) for c in row])
+        out.append([_cell_text(c) for c in row])
     return out
 
 
@@ -189,8 +199,9 @@ def load_target_rows(args):
 # --propose
 # ---------------------------------------------------------------------------
 
-def propose(rows, issue_categories, max_col=MAIN_COLUMNS):
+def propose(rows, issue_categories, max_col=MAIN_COLUMNS, include_missing_reason=False):
     found = 0
+    missing_reason = []
     for round_num, row in rows:
         vals = (row + [""] * max_col)[:max_col]
         id_val = vals[ID_COL]
@@ -200,7 +211,11 @@ def propose(rows, issue_categories, max_col=MAIN_COLUMNS):
         for name, score_col, cat_col in PILLARS:
             score = vals[score_col].strip()
             cat_cell = vals[cat_col].strip()
-            if not score or score == "Exceptional" or cat_cell:
+            if not score or score == "Exceptional":
+                continue
+            if cat_cell:
+                if include_missing_reason and not general_comments.strip():
+                    missing_reason.append((row_label, name, score, cat_cell, vals[4], vals[5]))
                 continue
             found += 1
             print(f"=== {row_label} / {name} -- scored {score!r}, Issue Category is blank ===")
@@ -211,6 +226,15 @@ def propose(rows, issue_categories, max_col=MAIN_COLUMNS):
             for cat, definition in sorted(issue_categories.get(name, {}).items()):
                 print(f"  - {cat}: {definition}")
             print()
+    if missing_reason:
+        print(f"=== {len(missing_reason)} below-'Exceptional' cell(s) have a category but an EMPTY "
+              f"General Comments -- draft a short, specific reason for each (reason-only edit: "
+              f"omit \"category\" in --apply) ===")
+        for row_label, name, score, cat_cell, prompt, response in missing_reason:
+            print(f"- {row_label} / {name}: {score!r} / category={cat_cell!r}")
+            print(f"    Prompt: {prompt[:300]}")
+            print(f"    Response: {response[:400]}")
+        print()
     if found == 0:
         print("No rows found with a non-'Exceptional' score and a blank Issue Category cell "
               "-- nothing to propose. (Note: this does not check whether an *existing* "
@@ -237,10 +261,20 @@ def apply_edits(args, issue_categories):
 
     edits = json.loads(args.edits)
     for e in edits:
-        for key in ("round", "id", "pillar", "category"):
+        for key in ("round", "id"):
             if key not in e:
                 print(f"Edit {e} is missing required key {key!r}.", file=sys.stderr)
                 sys.exit(1)
+        if "category" not in e:
+            # Reason-only edit: fills General Comments for a row whose category is already
+            # selected. Never touches the Issue Category cell.
+            if not e.get("general_comments"):
+                print(f"Edit {e} has neither 'category' nor 'general_comments'.", file=sys.stderr)
+                sys.exit(1)
+            continue
+        if "pillar" not in e:
+            print(f"Edit {e} is missing required key 'pillar'.", file=sys.stderr)
+            sys.exit(1)
         valid = issue_categories.get(e["pillar"], {})
         if e["category"] not in valid:
             print(f"Refusing to apply {e}: {e['category']!r} is not one of "
@@ -262,13 +296,13 @@ def apply_edits(args, issue_categories):
     position = 0
     row_index = {}
     for i, row in enumerate(ws.iter_rows(values_only=True), start=1):
-        round_cell = str(row[ROUND_COL]).strip() if len(row) > ROUND_COL and row[ROUND_COL] is not None else ""
+        round_cell = _cell_text(row[ROUND_COL]).strip() if len(row) > ROUND_COL else ""
         if re.fullmatch(r"[1-3]", round_cell):
             round_num = int(round_cell)
             position = 0
         if round_num is None:
             continue
-        id_cell = str(row[ID_COL]).strip() if len(row) > ID_COL and row[ID_COL] is not None else ""
+        id_cell = _cell_text(row[ID_COL]).strip() if len(row) > ID_COL else ""
         prompt_cat_cell = str(row[3]).strip() if len(row) > 3 and row[3] is not None else ""
         if re.fullmatch(r"[1-8]", id_cell):
             position = int(id_cell)
@@ -285,10 +319,11 @@ def apply_edits(args, issue_categories):
                   file=sys.stderr)
             sys.exit(1)
         r = row_index[key]
-        col = pillar_cat_col[e["pillar"]] + 1  # openpyxl is 1-indexed
-        old_val = ws.cell(row=r, column=col).value
-        ws.cell(row=r, column=col, value=e["category"])
-        changed.append((f"R{e['round']}-ID{e['id']}", e["pillar"], old_val, e["category"]))
+        if "category" in e:
+            col = pillar_cat_col[e["pillar"]] + 1  # openpyxl is 1-indexed
+            old_val = ws.cell(row=r, column=col).value
+            ws.cell(row=r, column=col, value=e["category"])
+            changed.append((f"R{e['round']}-ID{e['id']}", e["pillar"], old_val, e["category"]))
 
         # General Comments is a separate requirement from the Issue Category dropdown --
         # see references/issue_category_rules.md. Only touch it when the edit explicitly
@@ -324,6 +359,10 @@ def main():
     ap.add_argument("--propose", action="store_true", help="Print rows needing a proposed category")
     ap.add_argument("--apply", action="store_true", help="Write confirmed edits (xlsx only)")
     ap.add_argument("--edits", help="JSON list of {round, id, pillar, category} for --apply")
+    ap.add_argument("--include-missing-reason", action="store_true",
+                     help="With --propose: also list below-'Exceptional' cells that already have a "
+                          "category but whose General Comments is empty (use when the cycle requires "
+                          "a written reason for every score below 5)")
     ap.add_argument("--in-place", action="store_true",
                      help="Overwrite the original file instead of writing <file>_edited.xlsx "
                           "(only pass this once the user has explicitly said to)")
@@ -345,7 +384,7 @@ def main():
         apply_edits(args, issue_categories)
     else:
         rows = load_target_rows(args)
-        propose(rows, issue_categories)
+        propose(rows, issue_categories, include_missing_reason=args.include_missing_reason)
 
 
 if __name__ == "__main__":

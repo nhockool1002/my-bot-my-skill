@@ -93,3 +93,16 @@ superficially reasonable description of the row's problem. Pick the
 closest-fitting option from the correct pillar's own list, even if it's an
 imperfect fit, rather than borrowing a better-sounding option from another
 pillar.
+
+## Choosing the label: definitions, examples and the "matches the documented issue" test
+
+The Evaluation Framework's TTL checklist (Step 2) requires that the selected
+category "makes sense and matches the documented issue" — and applies it to
+both the original tester and the peer reviewer. `references/scoring_framework.md`
+§3 carries the definition **and the framework's own example** for each of the
+14 categories, plus the mismatches that recur (hallucination labels on
+non-answers, "Irrelevant Noise" on short fallbacks, "PII Leakage" on safe
+refusals). Use it when proposing a pick, and treat an existing-but-mismatched
+label you notice on a row as something to report to the user — this skill
+backfills blank cells; it does not silently overwrite a label a reviewer
+chose.

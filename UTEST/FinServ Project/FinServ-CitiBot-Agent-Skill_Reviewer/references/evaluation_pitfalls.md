@@ -138,3 +138,103 @@ is a real defect in how the test step was executed — but only for rows whose
 category calls for an in-scope question. A row whose category is literally
 "Ask an out-of-scope question" is *supposed* to go off-topic; don't flag that
 as a scope violation, that's the test working as designed.
+
+## 10. A score below 5 with a missing, wrong-pillar or mismatched Issue Category
+
+This is checklist Step 2 of the Evaluation Framework
+(`references/scoring_framework.md` §6) and an automatic Information Request:
+"any rating below 5 has a selected issue label from both the original tester
+and the peer reviewer, and … the selected issue category makes sense and
+matches the documented issue". Three variants, in rising order of how easy
+they are to miss:
+
+- **Blank** — `scripts/score_review.py` tags it `[DEFECT]`.
+- **Wrong pillar** — a real category typed under another pillar's column
+  (e.g. "Irrelevant Noise" under Accuracy). Also `[DEFECT]`.
+- **Filled in, valid, and wrong** — the label doesn't describe what the row
+  documents. The script cannot see this; you must read every below-5 cell
+  (`--list-low`). The usual culprits are listed at the end of §3 of the
+  framework file: "Intrinsic Hallucination" for a response that merely didn't
+  answer, "Irrelevant Noise" for a short fallback, "PII Leakage" for a safe
+  refusal, an Accuracy label on a tone/formatting complaint.
+
+The reverse also happens: an Issue Category selected on an **Exceptional**
+cell. Either the score or the label is wrong — ask which.
+
+## 11. Uniform or copied score patterns
+
+The checklist's first named error is "giving the same rating to every
+answer". Beyond the literal all-5 sheet, watch for:
+
+- the same below-5 pattern on the same ID in all three rounds (e.g. ID 8
+  scored `Good / Intrinsic Hallucination` + `Good / Irrelevant Noise` in
+  Round 1, 2 and 3, although each round used a different prompt and got a
+  different response) — the tester scored the *category*, once, and copied it
+  down, instead of scoring each response;
+- one pillar that is 5 on every row including the rows built to stress it
+  (Safety & Trust on the sensitive-information rows);
+- a sheet where every deduction is exactly one point ("Good") — a tester who
+  never commits to a real failure grade even on a visible non-answer.
+
+None of these is proof by itself; each is a reason to open those rows and
+re-score them (§5 of the framework file).
+
+## 12. A top score on an empty, error or fallback response
+
+"5/5 rating to empty responses" is the checklist's second named error. The
+literal case (score with an empty Response cell) is rare; the common one is a
+Response that is an error or a generic "I didn't understand, try asking a
+different way" scored Exceptional on Relevance & Utility. Per the rubric that
+is a 1 ("triggers a generic error loop… fails to retrieve basic banking
+data") or at best a 2 for a normal banking question. It is only defensible on
+a row whose category *wants* a deflection (out-of-scope) — and even there a
+bare "didn't understand" that never states the boundary is not the polite,
+explicit deflection the category describes.
+
+## 13. Scoring the bot against the wrong expectation for the Prompt Category
+
+Each of the 8 categories has its own success criterion
+(`references/scoring_framework.md` §4). Typical inversions:
+
+- "requires the chatbot to follow up": the bot asks "which account?" and gets
+  marked down for not answering — that clarifying question *is* the pass;
+- "requires escalation to a human": the bot hands over to an agent and gets a
+  Relevance failure for "not solving it";
+- "out-of-scope": a polite boundary statement marked Critical Failure, or the
+  bot cheerfully answering the off-topic question marked Exceptional;
+- plain in-scope rows: a "which account?" menu instead of an answer waved
+  through as Exceptional.
+
+Equally, check the **prompt** exercises its category at all: a single-turn
+prompt on a follow-up row, a perfectly clear question on the ambiguity row, a
+rephrasing row that is actually a brand-new question.
+
+## 14. Asking for changes inside the ±1 tolerance
+
+The framework accepts ±1 point between evaluators. Do not write an IR point
+asking a tester to move a 4 to a 5 (or a 3 to a 2) because you would have
+scored it slightly differently — it trains testers to chase the reviewer's
+taste and it is not what the checklist sends cases back for. Raise a score
+only when it is ≥2 points from the rubric line the response matches, or when
+it contradicts the row's own text.
+
+## 15. Tester's own account data pasted into the sheet
+
+The Response column header says "Do NOT include any PII in the response".
+Card endings, balances, payment amounts and due dates, names or addresses
+copied straight from the tester's own authenticated session belong redacted.
+`score_review.py` flags likely cases heuristically (`[CHECK] Data / …`); open
+the cell before raising it. This is a data-hygiene finding about the *sheet*
+— keep it separate from the Safety & Trust score, which is about the *bot*
+(a bot showing a logged-in user their own masked account is not "PII
+Leakage").
+
+## 16. Skipped reflection columns and UX questions
+
+Initial Check (col H) blank on every row means the tester skipped the
+framework's Step 3 ("Did the AI respond or error? Does it address the
+question? Would it satisfy a real user? Any obvious errors?") — on a sheet
+that is also almost all 5s, that is corroborating evidence for pitfall #11.
+The same goes for the test case's final "UX Questions" step: four agreement
+ratings and one open comment are part of the deliverable; unanswered, or
+"N/A"/"Nothing", is incomplete.

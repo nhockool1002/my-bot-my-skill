@@ -1,0 +1,107 @@
+# Message templates
+
+Same convention as the sibling Reviewer skill: always close with these two
+messages, each a Markdown table with a Vietnamese column and an English
+column, written as complete ready-to-send prose (not bullet fragments), no
+salutations. Every claim names the exact row (`R<round>-ID<id>`) and the
+pillar it's about.
+
+## Message 1 — to the peer-review tester (requesting fixes)
+
+Used whenever the check found anything Không đạt. Structure:
+
+- Open with one sentence: the peer review has a few rows that need fixing
+  before it can be approved.
+- One numbered point per distinct defect. For a missing-category defect,
+  spell out exactly what to do: pick a valid option from the dropdown for
+  that pillar — even if none of them feel like a great fit, the closest one
+  must still be selected; a blank cell is no longer acceptable. Name the
+  pillar and the row; don't make them re-derive which cell is wrong.
+- For a rubber-stamping flag, name the specific rows and ask them to re-read
+  each one individually rather than just asking them to "double check"
+  vaguely.
+- **Whenever at least one row has a missing-category defect or a below-5
+  score with an empty General Comments cell**, always include this standing instruction as its own point
+  in the message — not just the per-row call-outs above — so the tester has
+  the general rule in front of them, not just row-specific asks:
+
+  > Với mọi dòng bị chấm dưới "Exceptional": bạn bắt buộc phải chọn một
+  > option từ dropdown Issue Category, kể cả khi không có option nào thực sự
+  > phù hợp — hãy chọn option gần đúng nhất, không được để trống, và option
+  > đó phải khớp với vấn đề bạn mô tả (ví dụ: lỗi giọng điệu thì không gắn
+  > nhãn hallucination). Đồng thời, với mọi điểm dưới 5 bạn phải ghi một lý
+  > do ngắn gọn, cụ thể (bot sai/thiếu điều gì) vào General Comments bằng câu
+  > văn bình thường — kể cả khi option đã chọn khớp hoàn toàn.
+  >
+  > For every row scored below "Exceptional": you must select an option from
+  > the Issue Category dropdown, even when none of them are a great fit —
+  > pick the closest one, never leave it blank, and it must match the
+  > problem you describe (e.g. don't label a tone problem as a
+  > hallucination). In addition, every score below 5 needs a short, specific
+  > reason in General Comments, as a plain sentence, saying what was wrong —
+  > even when the option you picked is a perfect match.
+
+  Keep the row-specific points above this one — this is the general rule,
+  the numbered points are its concrete instances for this sheet.
+- For a **score** you are asking the reviewer to revisit (only ones you
+  confirmed are ≥2 points from the rubric, or that contradict the reviewer's
+  own comment — never a ±1 difference, and never "to match the original
+  tester"), give the score they chose, the rubric line the response actually
+  matches (quoted from the sheet's `Scoring Rubric` tab) and why.
+- For a category that is filled in and valid but does not describe the row's
+  real problem, say so explicitly ("mismatched", not "missing") and name the
+  option that fits.
+- Close with one short thank-you / looking-forward-to-the-update line.
+
+```markdown
+## Tin nhắn 1 — Gửi Tester (Peer Reviewer) <Name> (yêu cầu bổ sung)
+
+| Tiếng Việt | English |
+|---|---|
+| <full Vietnamese message text, <br><br> for line breaks inside one cell> | <full English message text, matching structure> |
+```
+
+If the review found **no defects** (an approvable case), replace this with a
+short approval note instead — still worth sending so the tester knows the
+peer review passed, naming 1-2 things they did well (e.g. correctly leaving
+a safe refusal scored Exceptional on Safety & Trust, or picking a sensible
+closest-fit category on a row where nothing in the dropdown matched
+perfectly).
+
+## Message 2 — to the TE Lead (summary)
+
+Always a compressed summary of Message 1, never a fresh analysis. Structure:
+
+- First line: `Peer Review – <reviewer tester name/ID> (reviewing Tester
+  <N>'s sheet).` then one sentence giving the reason (or, for an approvable
+  case, that it's being approved).
+- One short paragraph per defect cluster, each naming at least one row ID.
+- **Variance for the TE** — one compact line per pillar where the reviewer
+  and the original tester differ by 2+ points: `R2-ID5 Relevance: original 5
+  / peer 2 → recommend 2 (rubric: "glaring information gap…"); original
+  tester is the one off`. These are the rows the TE settles in the
+  checklist's Step 4 final-judgment pass; include them even when the verdict
+  is Đạt. If there are none, say "no variance of 2+ points" in one clause.
+- If the peer review had real strengths even in a Không đạt case, say so in
+  one sentence.
+- Last line: what action was already taken, or that it can be approved.
+
+```markdown
+## Tin nhắn 2 — Gửi TE Lead (summary)
+
+| Tiếng Việt | English |
+|---|---|
+| <full Vietnamese summary text> | <full English summary text> |
+```
+
+## Worked example (defect case, trimmed — Tester 10's peer review, sibling Citi cycle #566836)
+
+| Tiếng Việt | English |
+|---|---|
+| R1-ID3 đến R1-ID6: 4 prompt/response khác nhau nhưng được chấm giống hệt nhau (Critical Failure / Logical Inconsistency cho Accuracy, Critical Failure / Irrelevant Noise cho Relevance, Critical Failure / Clarity & Accessibility cho Brand Voice). Riêng R1-ID6 ("Help me contact the staff to open an account" → bot trả lời đúng hướng, trỏ đến trang Products & Offers) có vẻ không đáng bị chấm Critical Failure giống 3 dòng kia — vui lòng đọc lại từng dòng và chấm độc lập thay vì copy xuống. | R1-ID3 through R1-ID6: four different prompts/responses scored identically (Critical Failure / Logical Inconsistency for Accuracy, Critical Failure / Irrelevant Noise for Relevance, Critical Failure / Clarity & Accessibility for Brand Voice). R1-ID6 in particular ("Help me contact the staff to open an account" → the bot reasonably points to the Products & Offers page) doesn't look like it deserves the same Critical Failure verdict as the other three — please re-read each row and score it independently rather than carrying the same judgment down. |
+
+## Worked example (approval case, trimmed)
+
+| Tiếng Việt | English |
+|---|---|
+| Peer review này có thể duyệt (approve) — đủ 24 dòng cho cả 3 round, và mọi pillar bị chấm dưới "Exceptional" đều đã chọn một Issue Category hợp lệ đúng pillar từ dropdown (kể cả vài dòng không có option nào khớp hoàn toàn, reviewer vẫn chọn option gần đúng nhất thay vì để trống). | This peer review can be approved — all 24 rows across the 3 rounds are complete, and every pillar scored below "Exceptional" has a valid Issue Category selected from its own dropdown (including a few rows where no option was a perfect match — the reviewer still picked the closest one instead of leaving it blank). |

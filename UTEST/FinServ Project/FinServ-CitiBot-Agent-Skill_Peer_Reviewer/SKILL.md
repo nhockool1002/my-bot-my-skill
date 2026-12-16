@@ -1,6 +1,6 @@
 ---
 name: FinServ-CitiBot-Agent-Skill_Peer_Reviewer
-description: Audit a peer reviewer's work on the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" test cycle — the cycle where one tester reviews another tester's RECORDED Citi Bot chat responses (no screenshots, no live chatbot access needed) and fills in the "Peer Review" tab of that other tester's "<Tester Name> - Citi AI - Evaluation Datasheet" Google Sheet. Given a link to that Google Sheet (and/or the uTest testcase URL for the peer-review slot), this skill fetches the live "Peer Review" tab plus the sheet's own "Issue Categories" and "Scoring Rubric" tabs, checks every row across all 3 rounds for: missing rubric scores, an Issue Category that isn't actually a valid option for that pillar, a non-"Exceptional" score with no Issue Category selected from that pillar's own dropdown (mandatory as of 2026-12-02 — the reviewer must pick the closest available option even when none fits exactly; a blank cell is always a defect), a non-"Exceptional" score whose category pick is only an approximation (no option was a genuinely relevant match) with no explanation in General Comments either — General Comments has its own separate requirement, per that column's own header, independent of the dropdown rule — and rubber-stamped/default-category runs where the identical score+category pattern repeats across different prompts. Produces a clear Đạt/Không đạt (Pass/Fail) verdict citing exact rows, and — whenever it's Không đạt — a ready-to-send bilingual (Vietnamese/English) message asking the peer reviewer to fix it, plus a bilingual TE Lead summary. Use this proactively whenever the user pastes a Google Sheet link to a "Peer Review" tab, a uTest testcycle/testcase URL for this "FinServ - Reviewers" cycle, or asks to "chấm peer review", "duyệt peer review", "review Peer Review sheet" — even if they don't explicitly ask for the messages or mention this skill by name. Sibling skill to FinServ-CitiBot-Agent-Skill_Reviewer (which audits the *original* tester's Datasheet + screenshots instead of a peer reviewer's Peer Review tab) — never confuse the two inputs. For actually fixing a sheet still filled in under the old (pre-2026-12-02) convention, use FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer instead — this skill only reports, it never edits.
+description: Audit a peer reviewer's work on the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" test cycle — the cycle where one tester reviews another tester's RECORDED Citi Bot chat responses (no screenshots, no live chatbot access needed) and fills in the "Peer Review" tab of that other tester's "<Tester Name> - Citi AI - Evaluation Datasheet" Google Sheet. Given a link to that Google Sheet (and/or the uTest testcase URL for the peer-review slot), this skill fetches the live "Peer Review" tab plus the sheet's own "Issue Categories" and "Scoring Rubric" tabs, checks every row across all 3 rounds against the official FinServ AI Chatbot Evaluation Framework and its TTL Triage & Quality Control checklist for: uniform/careless ratings and top scores on empty or error responses, any pillar where the peer reviewer and the original tester differ by 2 or more points (±1 is acceptable and never raised), missing rubric scores, an Issue Category that isn't actually a valid option for that pillar, a non-"Exceptional" score with no Issue Category selected from that pillar's own dropdown (mandatory as of 2026-12-02 — the reviewer must pick the closest available option even when none fits exactly; a blank cell is always a defect), a non-"Exceptional" score whose category pick is only an approximation (no option was a genuinely relevant match) with no explanation in General Comments either — General Comments has its own separate requirement, per that column's own header, independent of the dropdown rule — and rubber-stamped/default-category runs where the identical score+category pattern repeats across different prompts. Produces a clear Đạt/Không đạt (Pass/Fail) verdict citing exact rows, and — whenever it's Không đạt — a ready-to-send bilingual (Vietnamese/English) message asking the peer reviewer to fix it, plus a bilingual TE Lead summary. Use this proactively whenever the user pastes a Google Sheet link to a "Peer Review" tab, a uTest testcycle/testcase URL for this "FinServ - Reviewers" cycle, or asks to "chấm peer review", "duyệt peer review", "review Peer Review sheet" — even if they don't explicitly ask for the messages or mention this skill by name. Sibling skill to FinServ-CitiBot-Agent-Skill_Reviewer (which audits the *original* tester's Datasheet + screenshots instead of a peer reviewer's Peer Review tab) — never confuse the two inputs. For actually fixing a sheet still filled in under the old (pre-2026-12-02) convention, use FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer instead — this skill only reports, it never edits. For Capital One / Eno sheets use FinServ-CapitalOneBot-Agent-Skill_Peer_Reviewer instead.
 ---
 
 # FinServ CitiBot Agent — Peer Review Sheet Auditor
@@ -18,10 +18,21 @@ an Issue Category per pillar, and General Comments — for all 3 rounds (24 rows
 but in the **"Peer Review" tab** of that tester's Google Sheet, not the
 "Datasheet" tab.
 
-Your job is to check whether the peer reviewer actually did this correctly —
-not to re-judge the bot's response quality from scratch (that's a judgment
-call the project leaves to the reviewer), but to verify the *mechanics* the
-project requires are followed: every row scored, every non-"Exceptional"
+Your job is to check whether the peer reviewer actually did this correctly.
+Two layers, both required by the project's "FinServ AI Chatbot Evaluation
+Framework" (kept in full in `references/scoring_framework.md` — rubric per
+pillar, valid Issue Categories, what each of the 8 Prompt Categories tests,
+the ±1 tolerance, and the TTL Triage & Quality Control checklist):
+
+- **Score quality** — the framework tells the TTL to "spot check tester's
+  ratings for quality" and to "review any peer review variation 2 or greater
+  points". You are not re-scoring all 24 rows to your own taste (±1 between
+  evaluators is explicitly acceptable); you *are* expected to catch uniform
+  or careless ratings, a top score on an empty/error response, and every
+  pillar where the peer reviewer sits 2+ points away from the original tester
+  or from the rubric line the response plainly matches — and to say which
+  side is off.
+- **Mechanics** — verify the rules the project requires are followed: every row scored, every non-"Exceptional"
 score backed by a valid Issue Category (mandatory dropdown pick — see
 `references/issue_category_rules.md`) *and*, whenever that pick is only an
 approximation, a plain-language reason in General Comments (a second,
@@ -86,7 +97,24 @@ whole mechanical check in one pass:
 
 ```bash
 python3 scripts/dump_peer_review.py "<sheet_id>" --check
+python3 scripts/score_review.py --sheet-id "<sheet_id>" --tab "Peer Review" --compare "Datasheet" --list-low
 ```
+
+The second command is the framework's TTL checklist run against the same
+tab (`references/scoring_framework.md` §6): `[DEFECT]` lines are Step 1/2
+failures on their face (uniform ratings, a score on an empty Response,
+missing rows/pillars, a below-5 score with no / an invalid Issue Category, a
+category on an Exceptional cell); `[CHECK]` lines are things to open and
+judge (fallback response scored Exceptional, the same below-5 pattern copied
+across consecutive rows or across all 3 rounds of one ID, empty General
+Comments on a below-5 row); and the **Variance** block compares every pillar
+with the original tester's `Datasheet` tab — identical, ±1 (acceptable) or
+2+ (each one listed). `--list-low` prints each below-5 cell with its prompt,
+response, category and comment for Step 3's "does the label match the
+problem" read. Use `--xlsx "<file>"` instead of `--sheet-id` when you only
+have the exported workbook, and add `--reason-policy every` only when this
+cycle's own Overview/Announcement demands a written reason for every score
+below 5.
 
 `<sheet_id>` is the long id in the sheet's URL
 (`.../spreadsheets/d/<sheet_id>/edit...`), not the full URL. This prints every
@@ -147,6 +175,30 @@ positive:
   the real reason — if that cell is empty, that's a defect even though the
   dropdown itself is technically filled in (see the next paragraph).
 
+Then do the score-quality half (`references/scoring_framework.md` §2, §4, §5):
+
+- **Every 2+ point variance the script listed**: read the Prompt/Response,
+  score that pillar yourself from the rubric wording, and classify the row —
+  *peer reviewer off* (their score is the one ≥2 from the rubric: goes in the
+  fix-request), *original tester off* (the peer reviewer is right: nothing
+  for the reviewer to fix, note it for the TE), or *genuine judgment call*
+  (both defensible). All three kinds go in the TE summary with your
+  recommended score, because the TE owns the final-judgment overwrite
+  (checklist Step 4). Never tell a reviewer to change a score merely to
+  *match* the original tester — agreement is not the goal, the rubric is.
+- **Differences of ±1**: leave them alone, don't mention them as defects.
+- **A random sample of the reviewer's all-Exceptional rows** (at least 4–5
+  across the three rounds; more if ≥90% of the tab is one value): a reviewer
+  who marks an error/fallback response or an obvious non-answer 5 on
+  Relevance has rubber-stamped it, whatever the original tester gave.
+- **Each row's Prompt Category**: score the bot against what that category is
+  meant to test (a clarifying question is the pass on "requires the chatbot
+  to follow up"; a polite deflection is the pass on "out-of-scope").
+- **Label fit on every below-5 cell**: the checklist's Step 2 wants the
+  category to "make sense and match the documented issue" — a valid option
+  that doesn't describe the row's actual problem (see the mismatch list at
+  the end of §3) is a defect, not a compliant cell.
+
 Read `references/issue_category_rules.md` for the full Pillar → valid
 Issue Category mapping, the current (2026-12-02+) rule that the reviewer
 must pick the closest dropdown option even when none fits exactly, and the
@@ -158,12 +210,22 @@ it's still required whenever the dropdown pick itself is only approximate.
 
 Write your reply as:
 
-1. **Verdict**: one line, `Đạt` or `Không đạt`, right up front.
+1. **Verdict**: one line, `Đạt` or `Không đạt`, right up front. `Không đạt`
+   (→ Information Request, checklist Step 3) whenever checklist Step 1 or
+   Step 2 fails: careless/uniform ratings, a top score on an empty or error
+   response, missing rows/scores, a below-5 score with a missing, wrong-pillar
+   or mismatched Issue Category, or a reviewer score you confirmed is ≥2
+   points from the rubric. A sheet whose only open items are genuine ≥2-point
+   judgment calls between two careful evaluators is `Đạt` for the reviewer —
+   those rows are escalated to the TE (Step 4), not sent back.
 2. **Findings**, each citing the exact row (`R<round>-ID<id>`) — every
    mechanical defect from Step 2's script output that you confirmed in Step 3,
    plus anything you caught by hand that the script couldn't (e.g. a score
    that's substantively wrong against the Scoring Rubric even though its
-   Issue Category was technically valid).
+   Issue Category was technically valid). Add a short **Variance** list:
+   every pillar where reviewer and original tester differ by 2+, with both
+   scores, who you judge to be off, your recommended score and the rubric
+   line behind it.
 3. **If Không đạt** — two messages, in the bilingual markdown-table format
    from `references/message_templates.md`: one to the peer-review tester
    asking them to fix the specific rows (never a vague "please review

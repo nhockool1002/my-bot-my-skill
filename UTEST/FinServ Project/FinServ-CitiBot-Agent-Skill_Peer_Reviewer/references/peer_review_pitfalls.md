@@ -113,3 +113,48 @@ the dropdown rule on paper while quietly dropping the one piece of
 information the project still needs. Flag it the same way you'd flag a
 blank dropdown cell — don't let "the cell isn't blank" read as "this row is
 fine."
+
+## 8. A 2+ point gap from the original tester that nobody looked at
+
+The framework accepts ±1 between the original tester and the peer reviewer
+and requires every gap of **2 or more** to be reviewed
+(`references/scoring_framework.md` §5–§6). `scripts/score_review.py --tab
+"Peer Review" --compare "Datasheet"` lists them. For each one, read the
+response and decide which side the rubric supports — do not assume the peer
+reviewer is wrong because they are second, and do not assume the original
+tester is right because they saw the live chat. Three outcomes:
+
+- the **peer reviewer** is ≥2 from the rubric → a fix-request point for them;
+- the **original tester** is the one off → nothing for the reviewer to fix;
+  say so, and flag the row for the TE (and for the original tester's own
+  review, if that is still open);
+- both scores are defensible → a genuine judgment call for the TE's
+  final-judgment pass (checklist Step 4).
+
+A peer review that agrees with the original tester on *every* cell of a
+sheet you can see is flawed is not "consistent" — it is a second
+rubber-stamp, and the absence of variance is the finding.
+
+## 9. Mirroring the original tester instead of reviewing
+
+The peer reviewer can see the `Datasheet` tab. A `Peer Review` tab that is
+cell-for-cell identical to it — same scores, same categories, including the
+original tester's mistakes (a wrong-pillar label, a fallback response scored
+Exceptional) — was copied, not reviewed. The script reports "N identical, 0
+differ" in the Variance block; treat 100% identity on a sheet with any
+below-5 scores as a `[CHECK]` and verify by re-scoring a few rows yourself.
+
+## 10. Uniform ratings and top scores on empty/error responses
+
+The checklist's Step 1 errors apply to the peer reviewer exactly as to the
+original tester: the same rating on every answer, or a 5 on a response that
+is empty, an error, or a generic "I didn't understand" fallback to a normal
+banking question (rubric: Relevance & Utility 1–2). Sample the reviewer's
+all-Exceptional rows; don't only read the rows they marked down.
+
+## 11. Raising ±1 differences as defects
+
+Don't. The framework's tolerance is explicit; a fix-request that asks a
+reviewer to nudge a 4 to a 5 teaches them to score to the auditor rather
+than to the rubric. Only ≥2-point departures from the rubric line, or a
+score that contradicts the reviewer's own comment, are score defects.

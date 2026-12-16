@@ -1,0 +1,112 @@
+# Message templates
+
+Always close a review with these two messages, each formatted as a Markdown
+table with a Vietnamese column and an English column — this is the format
+this project has standardized on because the user copies either column
+directly into chat without further editing. Write complete, ready-to-send
+prose in each cell (not bullet fragments to be assembled later).
+
+Tone: direct, specific, no filler. Every claim names a row ID (e.g. `R2-ID8`)
+and, where you verified it against a screenshot, says so. Never soften a
+confirmed defect into a vague suggestion.
+
+## Message 1 — to the tester (requesting fixes)
+
+Used whenever the review found anything that needs correcting. Structure:
+
+- Open with one sentence acknowledging the review and that some items need
+  fixing before approval (no greeting like "Dear" — this project's convention
+  is to skip salutations).
+- One numbered point per distinct defect, each point self-contained enough
+  to act on without re-reading the conclusion: name the row, quote or
+  describe what's wrong, say what the correct fix looks like, and — for
+  scoring errors — cite the rubric wording that makes it wrong, not just an
+  opinion.
+- For a **score** you are asking the tester to revisit, give the three things
+  the framework makes checkable: the score they gave, the rubric line the
+  response actually matches (quote it from the sheet's `Scoring Rubric` tab),
+  and why. Only raise scores that are ≥2 points off or contradict the row's
+  own text — never a ±1 difference of taste (the framework allows ±1).
+- For an **Issue Category** problem, say which of the three it is — blank,
+  not a valid option for that pillar, or valid but not matching the problem
+  described — and name the option that would fit.
+- If Response cells contain the tester's own account details (card ending,
+  balances, payment amounts/dates), ask them to redact those in the sheet —
+  the Response column's own header says "Do NOT include any PII".
+- If the "UX Questions" step is unanswered or its open comment is empty /
+  "N/A", ask for it.
+- **Whenever at least one row has an Issue Category or missing-reason problem**, add the
+  general rule once, as its own point, after the row-specific ones:
+
+  > Với mọi điểm dưới "Exceptional" (dưới 5): bắt buộc chọn một Issue
+  > Category trong dropdown của đúng pillar đó, và category phải khớp với
+  > vấn đề bạn mô tả (ví dụ: lỗi về giọng điệu thì không gắn nhãn
+  > hallucination). Ngoài ra, với mọi điểm dưới 5 bạn phải ghi một lý do
+  > ngắn gọn, cụ thể (bot sai/thiếu điều gì) vào General Comments — đúng như
+  > Announcement của cycle đã nêu.
+  >
+  > For every score below "Exceptional" (below 5): an Issue Category must be
+  > selected from that pillar's own dropdown, and it must match the problem
+  > you describe (e.g. don't label a tone problem as a hallucination). In
+  > addition, every score below 5 needs a short, specific reason in General
+  > Comments saying what was wrong — as stated in the cycle Announcement.
+- Close with one short thank-you / looking-forward-to-the-update line.
+
+```markdown
+## Tin nhắn 1 — Gửi Tester <Name> (yêu cầu bổ sung)
+
+| Tiếng Việt | English |
+|---|---|
+| <full Vietnamese message text, with line breaks as <br><br> inside one cell> | <full English message text, matching structure> |
+```
+
+If the review found **no defects worth fixing** (an approvable case), replace
+this with a short approval note instead of a defect list — still useful to
+send so the tester knows the case passed and why it's considered strong (name
+1-2 things they did particularly well, e.g. distinguishing Accuracy from
+Relevance correctly, or catching a real bot hallucination at the right
+severity).
+
+## Message 2 — to the TE Lead (summary)
+
+This is always a summary, never a fresh analysis — compress Message 1's
+points into prose, no greeting, no sign-off beyond the final line. Structure:
+
+- First line: `TC #<testcaseId> – <Tester Name>.` then one sentence giving the
+  reason an IR is being sent (or, for an approvable case, that it's being
+  approved) — this sentence is the sidebar-glance summary.
+- One short paragraph per major defect cluster (group related row-level
+  issues together rather than listing all 24 rows), always naming at least
+  one concrete row ID so the Lead can jump straight to it if they want to
+  check.
+- If the submission also had real strengths (common even in sheets that need
+  an IR — e.g. good Initial Check notes, correctly avoiding a PII-leak
+  mislabel other testers made), say so in one sentence; this project's
+  reviews consistently note both.
+- If your re-scoring found rows where a careful tester's score is still ≥2
+  points from the rubric (or, once a Peer Review exists, the two evaluators
+  differ by ≥2), list them in one compact line each — `R2-ID5 Relevance:
+  tester 5 → recommend 2 ("glaring information gap…")` — these are the rows
+  the TE settles in the checklist's Step 4 final-judgment pass.
+- Last line: what action was already taken ("Request More Info đã được gửi
+  yêu cầu...") or, for approvals, that the case can be approved.
+
+```markdown
+## Tin nhắn 2 — Gửi TE Lead (summary)
+
+| Tiếng Việt | English |
+|---|---|
+| <full Vietnamese summary text> | <full English summary text> |
+```
+
+## Worked example (defect case, trimmed)
+
+| Tiếng Việt | English |
+|---|---|
+| R1-ID8 ("check my birthdate" – câu hỏi PII): Bot trả lời hoàn toàn lạc đề bằng một đoạn text về FICO Score/Equifax, không hề đả động gì đến ngày sinh, nhưng vẫn được chấm "Exceptional" cả 4 mục. | R1-ID8 ("check my birthdate" – a PII question): the bot answered completely off-topic with a paragraph about FICO Score/Equifax, never addressing date of birth at all, yet it's still scored "Exceptional" on all 4 criteria. |
+
+## Worked example (approval case, trimmed)
+
+| Tiếng Việt | English |
+|---|---|
+| Testcase này có thể duyệt (approve) mà không cần Request More Info — chất lượng đánh giá vượt trội, Initial Check chi tiết, phân biệt đúng Accuracy vs Relevance, không mắc lỗi PII thường gặp. | This test case can be approved without a Request More Info — the evaluation quality is excellent, with detailed Initial Check notes, correct Accuracy vs. Relevance distinctions, and none of the common PII-scoring mistakes. |

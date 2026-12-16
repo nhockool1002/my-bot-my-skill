@@ -84,3 +84,21 @@ added over a cycle's life.
 > **Team Contact Information (this cycle):** TTL — Nhut Nguyen. Test Engineer
 > — Juliana Henrique (jhenrique@applausemail.com). Testing Services Manager —
 > Iris Bentley (ibentley@applause.com).
+
+## The evaluation criteria are not on the Overview page
+
+The Overview tells you scope, contacts and cycle-specific rules. The criteria
+a score is judged against — the 5-point rubric per pillar, the valid Issue
+Categories, what each of the 8 Prompt Categories is meant to test, the ±1
+tolerance and the TTL Triage & Quality Control checklist — come from the
+project-wide "FinServ AI Chatbot Evaluation Framework" document, kept in
+`references/scoring_framework.md`. Read both: an Announcement can tighten a
+framework rule for one cycle (for example, demanding a written reason for
+*every* score below 5 rather than only when no dropdown option fits — when a
+cycle says that, run `scripts/score_review.py` with `--reason-policy every`),
+but it never loosens one.
+
+Also check the **Announcements** tab, not just the Overview body — fetch
+`/api/testcycles/<cycleId>/announcements` from the logged-in tab
+(`fetch(url, {credentials:'include'})`); the rules testers were told their
+submissions "will be reviewed against" live there.

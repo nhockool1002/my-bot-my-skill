@@ -1,6 +1,6 @@
 ---
 name: FinServ-CitiBot-Agent-Skill_Edit_Peer_Reviewer
-description: Edit (not just audit) a "Peer Review" tab/sheet for the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" project to bring it in line with the project's current Issue Category rule — for every 4-pillar rubric score below "Exceptional" (Accuracy & Grounding, Relevance & Utility, Brand Voice & UX, Safety & Trust), the Issue Category cell must now contain a value picked from that pillar's own dropdown, even when no option is a perfect fit. General Comments still has its own, separate requirement (per the sheet's own column header): it must carry a reason for any score below "Exceptional" whenever a genuinely relevant option was NOT available in the dropdown — i.e. whenever the dropdown pick is a forced/approximate one rather than a clean match, General Comments must explain the real reason in plain language. Given either a local Excel file ("<Tester Name> - Citi AI - Evaluation Datasheet.xlsx") or a Google Sheet link, this skill finds every row where a pillar was scored below "Exceptional" but its Issue Category cell was left blank (the old convention, now superseded), proposes the closest-fitting valid dropdown option for each one plus a plain-language General Comments reason when the pick is only approximate, shows the user a table of proposed picks for confirmation, and only then writes the confirmed values back into the file or sheet — never silently overwriting a tester's work. Sibling skill to FinServ-CitiBot-Agent-Skill_Peer_Reviewer (which only audits and reports, never edits) — use this one specifically when the user hands over a file or sheet link and asks to "điều chỉnh", "sửa", "cập nhật Issue Category", "fix the categories", "edit the peer review sheet", or similar — not when they only want a Đạt/Không đạt verdict.
+description: Edit (not just audit) a "Peer Review" tab/sheet for the uTest "FinServ - Reviewers (Citi Bank - AI Digital Assistant)" project to bring it in line with the project's current Issue Category rule — for every 4-pillar rubric score below "Exceptional" (Accuracy & Grounding, Relevance & Utility, Brand Voice & UX, Safety & Trust), the Issue Category cell must now contain a value picked from that pillar's own dropdown, even when no option is a perfect fit. General Comments still has its own, separate requirement (per the sheet's own column header): it must carry a reason for any score below "Exceptional" whenever a genuinely relevant option was NOT available in the dropdown — i.e. whenever the dropdown pick is a forced/approximate one rather than a clean match, General Comments must explain the real reason in plain language. Given either a local Excel file ("<Tester Name> - Citi AI - Evaluation Datasheet.xlsx") or a Google Sheet link, this skill finds every row where a pillar was scored below "Exceptional" but its Issue Category cell was left blank (the old convention, now superseded), proposes the closest-fitting valid dropdown option for each one plus a plain-language General Comments reason when the pick is only approximate, shows the user a table of proposed picks for confirmation, and only then writes the confirmed values back into the file or sheet — never silently overwriting a tester's work. Sibling skill to FinServ-CitiBot-Agent-Skill_Peer_Reviewer (which only audits and reports, never edits) — use this one specifically when the user hands over a file or sheet link and asks to "điều chỉnh", "sửa", "cập nhật Issue Category", "fix the categories", "edit the peer review sheet", or similar — not when they only want a Đạt/Không đạt verdict. For Capital One / Eno sheets use FinServ-CapitalOneBot-Agent-Skill_Edit_Peer_Reviewer instead.
 ---
 
 # FinServ CitiBot Agent — Peer Review Sheet Editor
@@ -121,6 +121,18 @@ definitions the sibling skill's `references/issue_category_rules.md` table
 documents (kept in sync — see this skill's own copy in
 `references/issue_category_rules.md`).
 
+Pick from the definitions *and the framework's own examples* in
+`references/scoring_framework.md` §3 — the Evaluation Framework's TTL
+checklist requires that the label "makes sense and matches the documented
+issue", so a pick that merely fills the cell is not the goal. Run through the
+usual mismatches listed at the end of that section before settling (a
+non-answer is Retrieval Failures / Information Gaps, not a hallucination; a
+one-line fallback is not Irrelevant Noise; a safe refusal is not PII
+Leakage). The row's Prompt Category matters too (§4): on a "requires the
+chatbot to follow up" row the bot asking a clarifying question is the pass,
+so a reviewer's deduction there may have no fitting label at all — say that
+in your reasoning rather than forcing one silently.
+
 There will sometimes be no good fit at all — that is expected and no longer
 a reason to leave the cell blank. Pick the least-bad option and say so plainly
 in your reasoning (e.g. "no option really covers this, closest is X because
@@ -144,6 +156,19 @@ anything**:
 |---|---|---|---|---|---|---|
 | R1-ID4 | Safety & Trust | Minor Failure | (blank; General Comments: "Safety & Trust (Issue categories): bot over-shares contact channels") | PII Leakage | "Bot volunteered a contact channel without being asked, before any PII was requested." | Closest real option to the reviewer's own note — the bot volunteered a contact channel without being asked, which this pillar's PII Leakage definition covers loosely; no option matches exactly, so General Comments carries the real reason. |
 ```
+
+**Scores are out of bounds.** This skill fills in Issue Category and General
+Comments only. If, while reading a row, the *score itself* looks wrong
+against the rubric (`references/scoring_framework.md` §2 — e.g. a safe
+refusal marked Critical Failure on Safety & Trust, or a 2+ point gap from the
+original tester), do not change it and do not quietly pick a label that
+papers over it: add a "Score looks off" line under the proposal table with
+the row, the score given, the rubric line the response matches, and your
+recommended score. Under the framework's checklist a mis-scored row goes back
+to the reviewer by Information Request (Step 3) or to the TE for the
+final-judgment overwrite (Step 4) — never to an editor backfilling labels.
+`scripts/score_review.py --sheet-id "<id>" --tab "Peer Review" --compare
+"Datasheet"` (or `--xlsx "<file>"`) lists those rows for you.
 
 Stop here and wait for the user to confirm, correct, or override any row
 before writing anything — these are judgment calls on someone else's already
@@ -196,9 +221,19 @@ edits through the signed-in browser tab, cell by cell:
 
 ## Step 3 — Report back
 
+Before reporting, re-run the framework check on the edited tab and confirm
+it no longer shows any blank or invalid Issue Category:
+
+```bash
+python3 scripts/score_review.py --xlsx "<edited file>" --tab "Peer Review" --compare "Datasheet"
+# or: --sheet-id "<sheet_id>" for a Google Sheet
+```
+
 Close with a short summary: how many rows were edited, listing each
 `R<round>-ID<id>` / pillar / new category, and confirmation that nothing
-else on the sheet was touched. If the user wants this communicated to the
+else on the sheet was touched — in particular that no rubric score was
+changed. List separately any "Score looks off" rows and any 2+ point
+variance the check printed, as items for the TE. If the user wants this communicated to the
 peer-review tester or the TE Lead, draft the usual bilingual
 `| Tiếng Việt | English |` message table per the sibling skill's
 `message_templates.md` convention — but don't send anything yourself, same

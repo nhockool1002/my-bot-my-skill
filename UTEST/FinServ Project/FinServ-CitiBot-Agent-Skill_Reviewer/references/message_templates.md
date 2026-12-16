@@ -22,6 +22,28 @@ Used whenever the review found anything that needs correcting. Structure:
   describe what's wrong, say what the correct fix looks like, and — for
   scoring errors — cite the rubric wording that makes it wrong, not just an
   opinion.
+- For a **score** you are asking the tester to revisit, give the three things
+  the framework makes checkable: the score they gave, the rubric line the
+  response actually matches (quote it from the sheet's `Scoring Rubric` tab),
+  and why. Only raise scores that are ≥2 points off or contradict the row's
+  own text — never a ±1 difference of taste (the framework allows ±1).
+- For an **Issue Category** problem, say which of the three it is — blank,
+  not a valid option for that pillar, or valid but not matching the problem
+  described — and name the option that would fit.
+- **Whenever at least one row has an Issue Category problem**, add the
+  general rule once, as its own point, after the row-specific ones:
+
+  > Với mọi điểm dưới "Exceptional" (dưới 5): bắt buộc chọn một Issue
+  > Category trong dropdown của đúng pillar đó, và category phải khớp với
+  > vấn đề bạn mô tả (ví dụ: lỗi về giọng điệu thì không gắn nhãn
+  > hallucination). Nếu không có option nào thật sự đúng, hãy chọn option
+  > gần nhất và ghi lý do thật ngắn gọn, cụ thể vào General Comments.
+  >
+  > For every score below "Exceptional" (below 5): an Issue Category must be
+  > selected from that pillar's own dropdown, and it must match the problem
+  > you describe (e.g. don't label a tone problem as a hallucination). If no
+  > option truly fits, pick the closest one and write the real reason,
+  > short and specific, in General Comments.
 - Close with one short thank-you / looking-forward-to-the-update line.
 
 ```markdown
@@ -55,6 +77,11 @@ points into prose, no greeting, no sign-off beyond the final line. Structure:
   an IR — e.g. good Initial Check notes, correctly avoiding a PII-leak
   mislabel other testers made), say so in one sentence; this project's
   reviews consistently note both.
+- If your re-scoring found rows where a careful tester's score is still ≥2
+  points from the rubric (or, once a Peer Review exists, the two evaluators
+  differ by ≥2), list them in one compact line each — `R2-ID5 Relevance:
+  tester 5 → recommend 2 ("glaring information gap…")` — these are the rows
+  the TE settles in the checklist's Step 4 final-judgment pass.
 - Last line: what action was already taken ("Request More Info đã được gửi
   yêu cầu...") or, for approvals, that the case can be approved.
 

@@ -46,6 +46,14 @@ Used whenever the check found anything Không đạt. Structure:
 
   Keep the row-specific points above this one — this is the general rule,
   the numbered points are its concrete instances for this sheet.
+- For a **score** you are asking the reviewer to revisit (only ones you
+  confirmed are ≥2 points from the rubric, or that contradict the reviewer's
+  own comment — never a ±1 difference, and never "to match the original
+  tester"), give the score they chose, the rubric line the response actually
+  matches (quoted from the sheet's `Scoring Rubric` tab) and why.
+- For a category that is filled in and valid but does not describe the row's
+  real problem, say so explicitly ("mismatched", not "missing") and name the
+  option that fits.
 - Close with one short thank-you / looking-forward-to-the-update line.
 
 ```markdown
@@ -71,6 +79,12 @@ Always a compressed summary of Message 1, never a fresh analysis. Structure:
   <N>'s sheet).` then one sentence giving the reason (or, for an approvable
   case, that it's being approved).
 - One short paragraph per defect cluster, each naming at least one row ID.
+- **Variance for the TE** — one compact line per pillar where the reviewer
+  and the original tester differ by 2+ points: `R2-ID5 Relevance: original 5
+  / peer 2 → recommend 2 (rubric: "glaring information gap…"); original
+  tester is the one off`. These are the rows the TE settles in the
+  checklist's Step 4 final-judgment pass; include them even when the verdict
+  is Đạt. If there are none, say "no variance of 2+ points" in one clause.
 - If the peer review had real strengths even in a Không đạt case, say so in
   one sentence.
 - Last line: what action was already taken, or that it can be approved.
