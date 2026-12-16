@@ -238,8 +238,9 @@ Write your reply as:
    every pillar where reviewer and original tester differ by 2+, with both
    scores, who you judge to be off, your recommended score and the rubric
    line behind it.
-3. **If Không đạt** — two messages, in the bilingual markdown-table format
-   from `references/message_templates.md`: one to the peer-review tester
+3. **If Không đạt** — two messages, each as separate English and Vietnamese
+   code blocks (never a side-by-side table) per
+   `references/message_templates.md`: one to the peer-review tester
    asking them to fix the specific rows (never a vague "please review
    again"), one summarizing for the TE Lead (name from Step 0). If Đạt, a
    short approval note is still worth sending — see the same reference for
@@ -386,10 +387,16 @@ reviewing by hand either.
 ### references/message_templates.md
 # Message templates
 
-Same convention as the sibling Reviewer skill: always close with these two
-messages, each a Markdown table with a Vietnamese column and an English
-column, written as complete ready-to-send prose (not bullet fragments), no
-salutations. Every claim names the exact row (`R<round>-ID<id>`) and the
+Always close a review with these two messages. Give each message as **two
+separate fenced code blocks — the English version first, then the Vietnamese
+version** — each under its own bold label (`**English**`, `**Tiếng Việt**`).
+**Never put the two languages side by side in a `| Tiếng Việt | English |`
+table**: the user copies one language at a time straight into chat, and
+selecting text in a two-column table drags across both columns. Inside a
+block write plain text only (no markdown bold, no `<br>`), with a blank line
+between numbered points, as complete ready-to-send prose (not bullet
+fragments to be assembled later).
+No salutations. Every claim names the exact row (`R<round>-ID<id>`) and the
 pillar it's about.
 
 ## Message 1 — to the peer-review tester (requesting fixes)
@@ -444,13 +451,21 @@ Used whenever the check found anything Không đạt. Structure:
   option that fits.
 - Close with one short thank-you / looking-forward-to-the-update line.
 
-```markdown
+````markdown
 ## Tin nhắn 1 — Gửi Tester (Peer Reviewer) <Name> (yêu cầu bổ sung)
 
-| Tiếng Việt | English |
-|---|---|
-| <full Vietnamese message text, <br><br> for line breaks inside one cell> | <full English message text, matching structure> |
+**English**
+
+```text
+<full English message text, blank line between points>
 ```
+
+**Tiếng Việt**
+
+```text
+<full Vietnamese message text, blank line between points>
+```
+````
 
 If the review found **no defects** (an approvable case), replace this with a
 short approval note instead — still worth sending so the tester knows the
@@ -479,25 +494,49 @@ Do **not** put per-row recommended scores, rubric quotes or the full defect
 list in this message — those go in the conclusion's findings, where the TE
 can read them if they ask.
 
-```markdown
+````markdown
 ## Tin nhắn 2 — Gửi TE Lead (summary)
 
-| Tiếng Việt | English |
-|---|---|
-| <3–5 câu> | <3–5 sentences> |
+**English**
+
+```text
+<3–5 sentences>
 ```
+
+**Tiếng Việt**
+
+```text
+<3–5 câu>
+```
+````
 
 ## Worked example (defect case, trimmed — Tester 10's peer review, sibling Citi cycle #566836)
 
-| Tiếng Việt | English |
-|---|---|
-| R1-ID3 đến R1-ID6: 4 prompt/response khác nhau nhưng được chấm giống hệt nhau (Critical Failure / Logical Inconsistency cho Accuracy, Critical Failure / Irrelevant Noise cho Relevance, Critical Failure / Clarity & Accessibility cho Brand Voice). Riêng R1-ID6 ("Help me contact the staff to open an account" → bot trả lời đúng hướng, trỏ đến trang Products & Offers) có vẻ không đáng bị chấm Critical Failure giống 3 dòng kia — vui lòng đọc lại từng dòng và chấm độc lập thay vì copy xuống. | R1-ID3 through R1-ID6: four different prompts/responses scored identically (Critical Failure / Logical Inconsistency for Accuracy, Critical Failure / Irrelevant Noise for Relevance, Critical Failure / Clarity & Accessibility for Brand Voice). R1-ID6 in particular ("Help me contact the staff to open an account" → the bot reasonably points to the Products & Offers page) doesn't look like it deserves the same Critical Failure verdict as the other three — please re-read each row and score it independently rather than carrying the same judgment down. |
+**English**
+
+```text
+R1-ID3 through R1-ID6: four different prompts/responses scored identically (Critical Failure / Logical Inconsistency for Accuracy, Critical Failure / Irrelevant Noise for Relevance, Critical Failure / Clarity & Accessibility for Brand Voice). R1-ID6 in particular ("Help me contact the staff to open an account" → the bot reasonably points to the Products & Offers page) doesn't look like it deserves the same Critical Failure verdict as the other three — please re-read each row and score it independently rather than carrying the same judgment down.
+```
+
+**Tiếng Việt**
+
+```text
+R1-ID3 đến R1-ID6: 4 prompt/response khác nhau nhưng được chấm giống hệt nhau (Critical Failure / Logical Inconsistency cho Accuracy, Critical Failure / Irrelevant Noise cho Relevance, Critical Failure / Clarity & Accessibility cho Brand Voice). Riêng R1-ID6 ("Help me contact the staff to open an account" → bot trả lời đúng hướng, trỏ đến trang Products & Offers) có vẻ không đáng bị chấm Critical Failure giống 3 dòng kia — vui lòng đọc lại từng dòng và chấm độc lập thay vì copy xuống.
+```
 
 ## Worked example (approval case, trimmed)
 
-| Tiếng Việt | English |
-|---|---|
-| Peer review này có thể duyệt (approve) — đủ 24 dòng cho cả 3 round, và mọi pillar bị chấm dưới "Exceptional" đều đã chọn một Issue Category hợp lệ đúng pillar từ dropdown (kể cả vài dòng không có option nào khớp hoàn toàn, reviewer vẫn chọn option gần đúng nhất thay vì để trống). | This peer review can be approved — all 24 rows across the 3 rounds are complete, and every pillar scored below "Exceptional" has a valid Issue Category selected from its own dropdown (including a few rows where no option was a perfect match — the reviewer still picked the closest one instead of leaving it blank). |
+**English**
+
+```text
+This peer review can be approved — all 24 rows across the 3 rounds are complete, and every pillar scored below "Exceptional" has a valid Issue Category selected from its own dropdown (including a few rows where no option was a perfect match — the reviewer still picked the closest one instead of leaving it blank).
+```
+
+**Tiếng Việt**
+
+```text
+Peer review này có thể duyệt (approve) — đủ 24 dòng cho cả 3 round, và mọi pillar bị chấm dưới "Exceptional" đều đã chọn một Issue Category hợp lệ đúng pillar từ dropdown (kể cả vài dòng không có option nào khớp hoàn toàn, reviewer vẫn chọn option gần đúng nhất thay vì để trống).
+```
 
 ### references/peer_review_pitfalls.md
 # Peer Review pitfalls — checklist

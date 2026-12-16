@@ -235,6 +235,6 @@ else on the sheet was touched — in particular that no rubric score was
 changed. List separately any "Score looks off" rows and any 2+ point
 variance the check printed, as items for the TE. If the user wants this communicated to the
 peer-review tester or the TE Lead, draft the usual bilingual
-`| Tiếng Việt | English |` message table per the sibling skill's
-`message_templates.md` convention — but don't send anything yourself, same
+message (separate English and Vietnamese code blocks, never a side-by-side
+table) per the sibling skill's `message_templates.md` convention — but don't send anything yourself, same
 rule as every other skill in this family.

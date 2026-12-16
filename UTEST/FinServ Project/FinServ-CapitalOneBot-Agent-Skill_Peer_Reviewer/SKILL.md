@@ -234,8 +234,9 @@ Write your reply as:
    every pillar where reviewer and original tester differ by 2+, with both
    scores, who you judge to be off, your recommended score and the rubric
    line behind it.
-3. **If Không đạt** — two messages, in the bilingual markdown-table format
-   from `references/message_templates.md`: one to the peer-review tester
+3. **If Không đạt** — two messages, each as separate English and Vietnamese
+   code blocks (never a side-by-side table) per
+   `references/message_templates.md`: one to the peer-review tester
    asking them to fix the specific rows (never a vague "please review
    again"), one summarizing for the TE Lead (name from Step 0). If Đạt, a
    short approval note is still worth sending — see the same reference for
